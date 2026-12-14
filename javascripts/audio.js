@@ -246,7 +246,9 @@ const SoundFX = (() => {
     });
   }
 
-  function stopFloorAmbience() {
+  // fadeSeconds: time constant of the fade-out (short for pause/mute,
+  // longer for the closing bell so the floor dies down naturally).
+  function stopFloorAmbience(fadeSeconds = 0.08) {
     wantAmbience = false;
     if (!ambience) return;
     const { master, sources, tickerInterval } = ambience;
@@ -254,10 +256,10 @@ const SoundFX = (() => {
     if (tickerInterval) clearInterval(tickerInterval);
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
-    master.gain.setTargetAtTime(0, now, 0.08);
+    master.gain.setTargetAtTime(0, now, fadeSeconds);
     for (const src of sources) {
       try {
-        src.stop(now + 0.5);
+        src.stop(now + fadeSeconds * 6 + 0.1);
       } catch (_) {}
     }
   }

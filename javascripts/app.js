@@ -864,6 +864,8 @@ function showBroadsheetNewspaper({
 
 function finalizePostTransitionModals(result) {
   unreadWire++;
+  // Opening bell: the floor comes back to life for the new session
+  if (!engine.gameOver) SoundFX.startAmbience();
   if (result.crash) SoundFX.crashAlarm();
   else if (
     result.modal &&
@@ -902,6 +904,7 @@ function finalizePostTransitionModals(result) {
               engine.reset();
               unreadWire = 0;
               refreshAll();
+              SoundFX.startAmbience();
               if (engine.mode === "LIVE") startLiveLoop();
             }
           : null,
@@ -928,6 +931,8 @@ function finalizePostTransitionModals(result) {
 // --- Two-Stage Day Transition: 1. Closing Bell Ledger -> 2. Full-Screen Statue Skyline ---
 function runTwoStageDayTransition(result) {
   const rep = result.closingReport;
+  // Closing bell: the floor goes quiet until the next session opens
+  SoundFX.stopAmbience(0.5);
 
   const showSkylineStage = () => {
     const curtain = document.createElement("div");
@@ -1077,7 +1082,7 @@ function togglePauseGame() {
   if (existing) {
     SoundFX.click();
     existing.remove();
-    if (engine.mode === "LIVE") SoundFX.startAmbience();
+    SoundFX.startAmbience();
     return;
   }
 
