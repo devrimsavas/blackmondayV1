@@ -1,0 +1,1028 @@
+:root {
+  --bg-void: #05070a;
+  --bg-panel: #0d121a;
+  --bg-elevated: #141c28;
+  --border-cyan: #1f6f78;
+  --border-bright: #34d1bf;
+  --text-main: #e2f5e9;
+  --text-dim: #8aa4a8;
+  --amber: #ffb703;
+  --red: #ff4d4d;
+  --green: #2ec4b6;
+  --magenta: #c77dff;
+  --font-mono: "Consolas", "Lucida Console", "DejaVu Sans Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-void);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  -webkit-font-smoothing: antialiased;
+}
+
+#crt-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.015),
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 999;
+}
+
+/* Ana Oyun Çerçevesi - Sabit Genişlik ve Yükseklik */
+#app {
+  width: 1360px;
+  height: 820px;
+  zoom: calc(min(96vw / 1360px, 96vh / 820px));
+  margin: 0 auto;
+  background: var(--bg-panel);
+  border: 2px solid var(--border-cyan);
+  box-shadow: 0 0 35px rgba(52, 209, 191, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Üst Başlık & Durum Çubuğu */
+#top-bar {
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  background: #090d14;
+  border-bottom: 2px solid var(--border-cyan);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge {
+  background: var(--amber);
+  color: #000;
+  font-weight: bold;
+  padding: 3px 8px;
+  font-size: 0.85rem;
+}
+
+.brand h1 {
+  font-size: 1.15rem;
+  letter-spacing: 0.5px;
+  color: var(--border-bright);
+}
+
+.status-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  border: 1px solid #223042;
+  padding: 4px 10px;
+  min-width: 104px;
+}
+
+.stat-box .label {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+}
+
+.stat-box .val {
+  font-size: 0.95rem;
+  font-weight: bold;
+}
+
+.pos {
+  color: var(--green);
+}
+.neg {
+  color: var(--red);
+}
+.warn {
+  color: var(--amber);
+}
+
+/* Borsa Salonu Sahnesi - Sabit Yükseklik */
+#floor-stage {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  flex-shrink: 0;
+  background-color: #05070a;
+  background-image: url("../public/images/bg.jpg");
+  background-size: cover;
+  background-position: center 32%;
+  border-bottom: 2px solid var(--border-cyan);
+  overflow: hidden;
+}
+
+#floor-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#floor-sign {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 12, 18, 0.92);
+  border: 2px solid var(--border-bright);
+  padding: 5px 24px;
+  box-shadow: 0 0 14px rgba(52, 209, 191, 0.4);
+}
+
+#market-regime {
+  font-size: 1rem;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  color: var(--amber);
+}
+
+.phone-alert {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: var(--red);
+  color: #fff;
+  border: 2px solid #fff;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  font-size: 0.88rem;
+  padding: 8px 14px;
+  cursor: pointer;
+  animation: pulse 0.8s infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+/* Alt Terminal Alanı - Kalan Tüm Yüksekliği Sabit Doldurur */
+#terminal-desk {
+  flex: 1;
+  padding: 14px 16px;
+  background: #090e15;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#terminal-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid var(--border-cyan);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  background: var(--bg-elevated);
+  color: var(--text-dim);
+  border: 1px solid #293b52;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: bold;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-bright);
+}
+
+.tab-btn.active {
+  background: var(--border-cyan);
+  color: #fff;
+  border-color: var(--border-bright);
+}
+
+.pill {
+  background: var(--amber);
+  color: #000;
+  padding: 1px 6px;
+  font-size: 0.78rem;
+  margin-left: 4px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.btn-advance {
+  background: var(--amber);
+  color: #000;
+  border: none;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+
+.btn-advance:hover {
+  background: #ffd166;
+}
+
+/* Sekme Panelleri - Tam Sabit Alan */
+.tab-panel {
+  display: none;
+  flex: 1;
+  overflow: hidden;
+}
+
+.tab-panel.active {
+  display: flex;
+  flex-direction: column;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+  height: 100%;
+}
+
+.table-wrap {
+  border: 1px solid #23354a;
+  background: #06090e;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.market-table th {
+  text-align: left;
+  padding: 9px 12px;
+  background: #111a26;
+  color: var(--border-bright);
+  border-bottom: 1px solid var(--border-cyan);
+  position: sticky;
+  top: 0;
+}
+
+.market-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #162230;
+  cursor: pointer;
+}
+
+.market-table tr:hover td {
+  background: #132030;
+}
+.market-table tr.selected td {
+  background: #193448;
+  color: #fff;
+}
+
+/* Emir Paneli */
+.ticket-box {
+  background: #080c12;
+  border: 1px solid var(--border-cyan);
+  padding: 14px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ticket-header h3 {
+  color: var(--amber);
+  font-size: 1.02rem;
+}
+
+.ticket-meta {
+  font-size: 0.84rem;
+  color: var(--text-dim);
+  margin-top: 3px;
+}
+
+.sparkline-canvas {
+  width: 100%;
+  height: 85px;
+  background: #04060a;
+  border: 1px solid #1a2736;
+}
+
+.qty-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.qty-row input {
+  flex: 1;
+  background: #040609;
+  border: 1px solid var(--border-cyan);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  padding: 6px 8px;
+}
+
+.btn-qty,
+.btn-small {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid #2c4359;
+  font-family: var(--font-mono);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.btn-qty:hover,
+.btn-small:hover {
+  border-color: var(--border-bright);
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-buy,
+.btn-sell,
+.btn-short,
+.btn-cover {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  padding: 9px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #fff;
+}
+
+.btn-buy {
+  background: #16695c;
+  border: 1px solid var(--green);
+}
+.btn-sell {
+  background: #5c2a2a;
+  border: 1px solid var(--red);
+}
+.btn-short {
+  background: #4a235a;
+  border: 1px solid var(--magenta);
+}
+.btn-cover {
+  background: #24476e;
+  border: 1px solid #5fa8d3;
+}
+
+.btn-buy:hover {
+  background: #1f8a79;
+}
+.btn-sell:hover {
+  background: #803838;
+}
+.btn-short:hover {
+  background: #68317d;
+}
+.btn-cover:hover {
+  background: #316094;
+}
+
+/* Sekme 3: Portfolio & Bank */
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 16px;
+  height: 100%;
+}
+
+.panel-card {
+  background: #080c12;
+  border: 1px solid #23354a;
+  padding: 14px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-card h3 {
+  color: var(--border-bright);
+  font-size: 0.98rem;
+  border-bottom: 1px solid #223548;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.ledger-list {
+  flex: 1;
+}
+
+.ledger-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dotted #1c2b3b;
+  font-size: 0.92rem;
+}
+
+.bank-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+
+.btn-action {
+  flex: 1;
+  background: var(--bg-elevated);
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  font-family: var(--font-mono);
+  font-weight: bold;
+  font-size: 0.88rem;
+  padding: 9px;
+  cursor: pointer;
+}
+
+.btn-action:hover {
+  background: var(--amber);
+  color: #000;
+}
+
+.positions-scroll,
+.wire-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wire-item {
+  background: #080c12;
+  border-left: 3px solid var(--amber);
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+
+.wire-item.crash {
+  border-left-color: var(--red);
+}
+
+.wire-date {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  margin-bottom: 4px;
+}
+
+/* Alt Kayan Borsa Bandı */
+#ticker-bar {
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: #030508;
+  border-top: 2px solid var(--border-cyan);
+  overflow: hidden;
+}
+
+.ticker-label {
+  background: var(--border-bright);
+  color: #000;
+  font-weight: bold;
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  z-index: 2;
+}
+
+.ticker-track {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker-content {
+  display: inline-block;
+  padding-left: 100%;
+  animation: ticker-scroll 26s linear infinite;
+  font-size: 0.9rem;
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Modallar */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 500;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #f2ebd4;
+  color: #111;
+  border: 4px double #111;
+  max-width: 540px;
+  width: 100%;
+  padding: 22px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.modal-box.terminal-modal {
+  background: #0c121a;
+  color: var(--text-main);
+  border: 2px solid var(--amber);
+}
+
+.modal-header {
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-body {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --- Title Screen Cinematic Animations --- */
+@keyframes skylineDrift {
+  0% {
+    transform: scale(1) translate(0px, 0px);
+  }
+  50% {
+    transform: scale(1.055) translate(-12px, -6px);
+  }
+  100% {
+    transform: scale(1) translate(0px, 0px);
+  }
+}
+
+@keyframes torchPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes titleGlow {
+  0%,
+  100% {
+    text-shadow:
+      4px 4px 0px #8f2d56,
+      0 0 24px rgba(255, 183, 3, 0.55);
+  }
+  50% {
+    text-shadow:
+      4px 4px 0px #8f2d56,
+      0 0 42px rgba(255, 183, 3, 0.95),
+      0 0 12px #fff;
+  }
+}
+
+@keyframes liveBtnPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 18px rgba(255, 183, 3, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(255, 183, 3, 0.95);
+  }
+}
+
+.title-bg-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(5, 8, 14, 0.72) 0%,
+      rgba(5, 8, 14, 0.42) 45%,
+      rgba(5, 8, 14, 0.9) 100%
+    ),
+    url("../public//images/skyline.jpg") center/cover no-repeat;
+  animation: skylineDrift 28s ease-in-out infinite;
+  z-index: 0;
+}
+
+.torch-glow {
+  position: absolute;
+  left: 19.8%;
+  top: 16.5%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 115, 0.85) 0%,
+    rgba(255, 183, 3, 0.35) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  animation: torchPulse 3.6s ease-in-out infinite;
+  z-index: 1;
+}
+
+.remake-main-logo {
+  animation: titleGlow 5s ease-in-out infinite;
+}
+
+#btn-mode-live {
+  animation: liveBtnPulse 2.8s ease-in-out infinite;
+  transition: transform 0.15s ease;
+}
+
+#btn-mode-live:hover,
+#btn-mode-turn:hover {
+  transform: translateY(-2px);
+}
+
+/* --- Enlarged Profile Selection Cards & Hover Effects --- */
+.prof-card {
+  position: relative;
+  border-radius: 2px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.prof-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.85),
+    0 0 16px rgba(52, 209, 191, 0.35);
+}
+
+.prof-card[data-prof="JUNIOR"]:hover,
+.prof-card[data-prof="JUNIOR"].active-prof {
+  border: 2px solid #ffb703 !important;
+  background: linear-gradient(135deg, #1b2838 0%, #262014 100%) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(255, 183, 3, 0.5) !important;
+}
+
+.prof-card[data-prof="HEDGE"]:hover,
+.prof-card[data-prof="HEDGE"].active-prof {
+  border: 2px solid #ff4d4d !important;
+  background: linear-gradient(135deg, #1b2230 0%, #2b141c 100%) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(255, 77, 77, 0.5) !important;
+}
+
+.prof-card[data-prof="CONTRARIAN"]:hover,
+.prof-card[data-prof="CONTRARIAN"].active-prof {
+  border: 2px solid #2ec4b6 !important;
+  background: linear-gradient(135deg, #132530 0%, #102a2a 100%) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(46, 196, 182, 0.5) !important;
+}
+
+.prof-avatar {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.prof-card:hover .prof-avatar {
+  transform: scale(1.05);
+}
+
+/* --- Dynamic Character Portrait Moods --- */
+#ui-avatar {
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.avatar-boom {
+  border-color: #2ec4b6 !important;
+  box-shadow:
+    0 0 18px rgba(46, 196, 182, 0.95),
+    0 0 32px rgba(255, 183, 3, 0.55) !important;
+  transform: scale(1.08);
+  filter: saturate(1.25) brightness(1.1);
+}
+
+.avatar-sweat {
+  border-color: #ff4d4d !important;
+  box-shadow: 0 0 18px rgba(255, 77, 77, 0.95) !important;
+  filter: sepia(0.35) hue-rotate(-25deg) saturate(1.6);
+  animation: portrait-shake 0.35s infinite;
+}
+
+@keyframes portrait-shake {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(-2px, 1px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate(2px, -1px) rotate(1.5deg);
+  }
+  75% {
+    transform: translate(-1px, -1px) rotate(-1deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+/* --- 1987 Wall Street Newspaper Game-Over Edition --- */
+.wsj-paper {
+  background: #ebe4d3;
+  color: #141414;
+  border: 4px double #1a1a1a;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.95);
+  max-width: 860px;
+  width: 95%;
+  padding: 20px 26px;
+  font-family: "Georgia", "Times New Roman", serif;
+  text-align: left;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.wsj-masthead {
+  border-top: 3px solid #141414;
+  border-bottom: 3px solid #141414;
+  padding: 6px 0;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.wsj-title {
+  font-size: 2.1rem;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-align: center;
+  margin: 4px 0;
+  font-family: "Times New Roman", serif;
+}
+
+.wsj-headline {
+  font-size: 1.55rem;
+  font-weight: 900;
+  line-height: 1.18;
+  text-transform: uppercase;
+  border-bottom: 2px solid #141414;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.wsj-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.wsj-box {
+  background: rgba(20, 20, 20, 0.06);
+  border: 1px solid #333;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.badge-chip {
+  display: inline-block;
+  background: #141414;
+  color: #ffb703;
+  border: 1px solid #ffb703;
+  padding: 3px 8px;
+  margin: 3px 4px 3px 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: bold;
+}
+
+/* --- Full-Screen 1987 Wall Street Newspaper Overlay --- */
+#newspaper-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(2, 4, 8, 0.94);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  animation: paper-slam 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes paper-slam {
+  0% {
+    transform: scale(1.18) rotate(-2deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.broadsheet-page {
+  width: min(960px, 96vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #ebe3ce url("../public/images/newspaper_bg.jpg") center/cover
+    no-repeat;
+  color: #141414;
+  border: 6px double #141414;
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.98),
+    inset 0 0 40px rgba(60, 45, 20, 0.18);
+  padding: 26px 36px;
+  font-family: "Georgia", "Times New Roman", serif;
+}
+
+.broadsheet-topbar {
+  display: flex;
+  justify-content: space-between;
+  border-top: 2px solid #141414;
+  border-bottom: 2px solid #141414;
+  padding: 5px 4px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.broadsheet-masthead {
+  font-family: "Times New Roman", serif;
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-align: center;
+  margin: 10px 0 4px 0;
+  line-height: 1;
+}
+
+.broadsheet-subbar {
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 1.5px;
+  border-top: 1px solid #141414;
+  border-bottom: 3px solid #141414;
+  padding: 4px 0;
+  margin-bottom: 14px;
+  font-weight: bold;
+}
+
+.broadsheet-headline {
+  font-family: "Times New Roman", serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.15;
+  margin: 8px 0 14px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #141414;
+}
+
+.broadsheet-body {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #181818;
+}
+
+/* Override dark inline boxes inside the broadsheet */
+.broadsheet-body div[style*="background:#080d14"],
+.broadsheet-body div[style*="background:#141c28"] {
+  background: rgba(20, 20, 20, 0.07) !important;
+  border: 1px solid #2b2b2b !important;
+  color: #141414 !important;
+}
+
+.broadsheet-body span[style*="color:#2ec4b6"],
+.broadsheet-body strong[style*="color:#2ec4b6"] {
+  color: #0b5d46 !important;
+}
+
+.broadsheet-body span[style*="color:#ffb703"],
+.broadsheet-body div[style*="color:#ffb703"],
+.broadsheet-body div[style*="color:#34d1bf"] {
+  color: #7a1c1c !important;
+}
+
+.broadsheet-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 3px double #141414;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.broadsheet-btn {
+  background: #141414;
+  color: #ebe3ce;
+  border: 2px solid #141414;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  padding: 12px 24px;
+  cursor: pointer;
+}
+
+.broadsheet-btn:hover {
+  background: #7a1c1c;
+  border-color: #7a1c1c;
+  color: #fff;
+}
+
+.broadsheet-body span[style*="background:#141414"] {
+  color: #ffb703 !important;
+}

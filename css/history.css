@@ -1,0 +1,134 @@
+/* --- Historical Archive Page (October 19, 1987) --- */
+.history-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 860px) {
+  .history-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0 24px 0;
+}
+
+@media (max-width: 720px) {
+  .kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.kpi-card {
+  background: #0d141e;
+  border: 1px solid #1f6f78;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.kpi-card .num {
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: #ff4d4d;
+  display: block;
+}
+
+.kpi-card .lbl {
+  font-size: 0.74rem;
+  color: #8aa4a8;
+  letter-spacing: 1px;
+  margin-top: 4px;
+  display: block;
+}
+
+.timeline-item {
+  border-left: 3px solid #ffb703;
+  padding: 6px 0 14px 16px;
+  margin-left: 6px;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 9px;
+  width: 11px;
+  height: 11px;
+  background: #ffb703;
+  border-radius: 50%;
+}
+
+.timeline-date {
+  color: #34d1bf;
+  font-weight: bold;
+  font-size: 0.88rem;
+  letter-spacing: 1px;
+}
+
+.archive-frame {
+  background: #ebe3ce;
+  border: 4px double #141414;
+  padding: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  color: #141414;
+  text-align: center;
+}
+
+.archive-header {
+  font-family: "Times New Roman", serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 1.5px;
+  border-bottom: 2px solid #141414;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+
+.archive-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #222;
+  cursor: zoom-in;
+}
+
+.archive-caption {
+  margin-top: 10px;
+  font-family: "Georgia", serif;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #1c1c1c;
+}
+
+.archive-zoom-hint {
+  margin-top: 6px;
+  font-weight: bold;
+  color: #7a1c1c;
+}
+
+#paper-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(3, 5, 10, 0.94);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+
+#paper-lightbox img {
+  max-height: 94vh;
+  max-width: 94vw;
+  border: 4px solid #ebe3ce;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.95);
+}

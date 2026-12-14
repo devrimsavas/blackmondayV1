@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BLACK MONDAY! (2026 Remake) — Devrim Savas Yilmaz</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/png" href="public/images/favicon.png" />
+  </head>
+  <body>
+    <div id="crt-overlay"></div>
+
+    <div id="app">
+      <!-- Top Header & Live Telemetry -->
+      <header id="top-bar">
+        <div
+          class="brand"
+          style="display: flex; align-items: center; gap: 10px"
+        >
+          <img
+            id="ui-avatar"
+            src="public/images/junior.jpg"
+            alt="Trader Avatar"
+            style="
+              width: 42px;
+              height: 42px;
+              object-fit: cover;
+              border: 2px solid #ffb703;
+              box-shadow: 0 0 10px rgba(255, 183, 3, 0.4);
+            "
+          />
+          <div>
+            <span class="badge">NYSE // 1987</span>
+            <h1>BLACK MONDAY: THE CRASH OF 1987</h1>
+          </div>
+        </div>
+        <div class="status-cluster">
+          <div class="stat-box">
+            <span class="label">DATE / SESSION</span>
+            <span id="ui-date" class="val">OCT 01, 1987</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">CLOCK / MODE</span>
+            <span id="ui-clock" class="val warn">TURN-BASED</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">DJIA</span>
+            <span id="ui-djia" class="val">2,639.20</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">CASH</span>
+            <span id="ui-cash" class="val pos">$60,000</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">NET WORTH</span>
+            <span id="ui-networth" class="val">$50,000</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">PANIC / SEC</span>
+            <span id="ui-sec" class="val">0% / 0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">STRESS</span>
+            <span id="ui-stress" class="val">10%</span>
+          </div>
+          <div
+            class="stat-box"
+            title="Ising Herd Alignment (-100% Panic Sell to +100% Euphoria)"
+          >
+            <span class="label">ISING HERD</span>
+            <span id="ui-ising" class="val">+25%</span>
+          </div>
+          <div
+            class="stat-box"
+            title="Hawkes Self-Exciting Cascade Ratio (Critical at 1.00)"
+          >
+            <span class="label">HAWKES η</span>
+            <span id="ui-hawkes" class="val">0.05</span>
+          </div>
+
+          <button id="btn-sound" class="btn-small" title="Toggle Sound">
+            🔊 SFX
+          </button>
+          <a
+            href="howtoplay.html"
+            class="btn-small"
+            style="text-decoration: none; border-color: #ffb703; color: #ffb703"
+            >📖 HOW TO PLAY</a
+          >
+          <a href="about.html" class="btn-small" style="text-decoration: none"
+            >📘 ABOUT</a
+          >
+        </div>
+      </header>
+
+      <!-- Visual Trading Floor / Bank Stage -->
+      <section id="floor-stage">
+        <div id="panic-tint"></div>
+        <div id="floor-sign">
+          <span id="market-regime">BULL MARKET</span>
+        </div>
+        <button id="btn-phone" class="phone-alert hidden">
+          ☎️ PRIVATE LINE RINGING!
+        </button>
+      </section>
+
+      <!-- Interactive Trading Terminal -->
+      <main id="terminal-desk">
+        <nav id="terminal-tabs">
+          <button class="tab-btn active" data-tab="stocks">
+            [1] NYSE STOCKS &amp; OPTIONS
+          </button>
+          <button class="tab-btn" data-tab="macro">
+            [2] GOLD / BONDS / FX
+          </button>
+          <button class="tab-btn" data-tab="portfolio">
+            [3] BANK &amp; RUMOR DESK
+          </button>
+          <button class="tab-btn" data-tab="wire">
+            [4] DOW JONES WIRE <span id="wire-badge" class="pill">0</span>
+          </button>
+          <div class="spacer"></div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+          <button
+            id="btn-pause-game"
+            class="btn-small"
+            style="border-color: #34d1bf; color: #34d1bf; padding: 7px 12px; font-weight: bold;"
+          >
+            &#9208; PAUSE [P]
+          </button>
+          <button
+            id="btn-restart-game"
+            class="btn-small"
+            style="border-color: #ff4d4d; color: #ff4d4d; padding: 7px 12px; font-weight: bold;"
+          >
+            &#8634; RESTART
+          </button>
+
+
+          <button id="btn-end-day" class="btn-advance">
+            END TRADING DAY [SPACE] ▶
+          </button>
+        </nav>
+
+        <!-- Tab 1: Stocks & Options -->
+        <section id="tab-stocks" class="tab-panel active">
+          <div class="split-grid">
+            <div class="table-wrap">
+              <table class="market-table">
+                <thead>
+                  <tr>
+                    <th>COMPANY</th>
+                    <th>SECTOR</th>
+                    <th>LAST</th>
+                    <th>CUR</th>
+                    <th>CHGE</th>
+                    <th>COST</th>
+                    <th>DIF</th>
+                    <th>POS / OPT</th>
+                  </tr>
+                </thead>
+                <tbody id="stocks-tbody"></tbody>
+              </table>
+            </div>
+            <div class="ticket-box" id="trade-ticket"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Macro / Safe Havens -->
+        <section id="tab-macro" class="tab-panel">
+          <div class="split-grid">
+            <div class="table-wrap">
+              <table class="market-table">
+                <thead>
+                  <tr>
+                    <th>SYM</th>
+                    <th>INSTRUMENT</th>
+                    <th>CLASS</th>
+                    <th>PRICE</th>
+                    <th>CHGE</th>
+                    <th>HELD</th>
+                  </tr>
+                </thead>
+                <tbody id="macro-tbody"></tbody>
+              </table>
+            </div>
+            <div class="ticket-box" id="macro-ticket"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Portfolio, Bank & Rumor Desk -->
+        <section id="tab-portfolio" class="tab-panel">
+          <div class="portfolio-grid">
+            <div class="panel-card">
+              <h3>THE BANK — TELLER &amp; MARGIN LEDGER</h3>
+              <div
+                id="allocation-bar"
+                style="
+                  height: 14px;
+                  display: flex;
+                  border: 1px solid #34d1bf;
+                  margin-bottom: 10px;
+                  background: #06090f;
+                "
+              ></div>
+              <div id="ledger-summary" class="ledger-list"></div>
+              <div class="bank-actions">
+                <button id="btn-borrow" class="btn-action">
+                  BORROW $25,000
+                </button>
+                <button id="btn-repay" class="btn-action">REPAY $25,000</button>
+              </div>
+            </div>
+            <div class="panel-card">
+              <h3>POSITIONS &amp; WALL STREET RUMOR DESK</h3>
+              <div
+                id="rumor-desk"
+                style="
+                  background: #080d14;
+                  border: 1px solid #1f6f78;
+                  padding: 8px 10px;
+                  margin-bottom: 10px;
+                  display: flex;
+                  gap: 8px;
+                  align-items: center;
+                  flex-wrap: wrap;
+                "
+              >
+                <span
+                  style="color: #ffb703; font-size: 0.8rem; font-weight: bold"
+                  >📰 PLANT PRESS RUMOR ($8,000):</span
+                >
+                <select
+                  id="rumor-sym"
+                  style="
+                    background: #101824;
+                    color: #fff;
+                    border: 1px solid #34d1bf;
+                    padding: 4px;
+                    font-family: var(--font-mono);
+                  "
+                ></select>
+                <button
+                  id="btn-rumor-bull"
+                  class="btn-small"
+                  style="border-color: #2ec4b6; color: #2ec4b6"
+                >
+                  BULLISH LEAK
+                </button>
+                <button
+                  id="btn-rumor-bear"
+                  class="btn-small"
+                  style="border-color: #ff4d4d; color: #ff4d4d"
+                >
+                  BEARISH LEAK
+                </button>
+              </div>
+              <div id="positions-list" class="positions-scroll"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: News Wire -->
+        <section id="tab-wire" class="tab-panel">
+          <div id="wire-feed" class="wire-scroll"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Live Ticker Tape -->
+      <footer id="ticker-bar">
+        <div class="ticker-label">NYSE TAPE</div>
+        <div class="ticker-track">
+          <div id="ticker-content" class="ticker-content"></div>
+        </div>
+      </footer>
+
+      <!-- Modals -->
+      <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div id="modal-box" class="modal-box">
+          <div id="modal-header" class="modal-header"></div>
+          <div id="modal-body" class="modal-body"></div>
+          <div id="modal-actions" class="modal-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="javascripts/audio.js"></script>
+    <script src="javascripts/data.js"></script>
+    <script src="javascripts/engine.js"></script>
+    <script src="javascripts/app.js"></script>
+  </body>
+</html>
