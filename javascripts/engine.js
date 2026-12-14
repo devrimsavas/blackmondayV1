@@ -57,6 +57,7 @@ class MarketEngine {
       longAvg: 0,
       shortQty: 0,
       shortAvg: 0,
+      shortMargin: 0,
       haltedSeconds: 0,
     }));
 
@@ -176,13 +177,16 @@ class MarketEngine {
     let stockValue = 0;
     let safeHavenValue = 0;
     let shortLiability = 0;
-    let shortCollateral = 0;
+    // Short positions are valued as locked margin plus unrealized P&L.
+    // Short-sale proceeds stay with the broker, so they never count as player cash.
+    let shortNetValue = 0;
 
     for (const s of this.stocks) {
       stockValue += s.longQty * s.price;
       if (s.shortQty > 0) {
-        shortCollateral += s.shortQty * s.shortAvg;
         shortLiability += s.shortQty * s.price;
+        shortNetValue +=
+          s.shortMargin + (s.shortAvg - s.price) * s.shortQty;
       }
     }
 
@@ -192,7 +196,6 @@ class MarketEngine {
 
     const bonuses = this.getLifestyleBonuses();
     const optionsValue = this.getOptionsValue();
-    const shortNetValue = shortCollateral + (shortCollateral - shortLiability);
     const netWorth =
       this.cash +
       stockValue +
@@ -381,6 +384,10 @@ class MarketEngine {
     asset.shortQty += adjustedQty;
     asset.shortAvg = totalProceeds / asset.shortQty;
 
+    // Lock the 50% initial margin so the same cash cannot back several shorts.
+    this.cash -= marginReq;
+    asset.shortMargin += marginReq;
+
     this.addStress(7);
     this.applyMarketImpact(asset, -notional * 1.2);
     this.checkTipUsage(sym);
@@ -409,9 +416,15 @@ class MarketEngine {
     this.recordTradePnl(sym, realizedPnl, true);
 
     const notional = execPrice * qty;
+    // Release the margin share that belongs to the covered quantity.
+    const releasedMargin = asset.shortMargin * (qty / asset.shortQty);
     asset.shortQty -= qty;
-    if (asset.shortQty === 0) asset.shortAvg = 0;
-    this.cash += realizedPnl;
+    asset.shortMargin -= releasedMargin;
+    if (asset.shortQty === 0) {
+      asset.shortAvg = 0;
+      asset.shortMargin = 0;
+    }
+    this.cash += releasedMargin + realizedPnl;
 
     this.addStress(2);
     this.applyMarketImpact(asset, notional);
@@ -1316,6 +1329,7 @@ class MarketEngine {
           longAvg: s.longAvg,
           shortQty: s.shortQty,
           shortAvg: s.shortAvg,
+          shortMargin: s.shortMargin,
           haltedSeconds: s.haltedSeconds,
           history: s.history,
         })),
