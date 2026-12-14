@@ -45,7 +45,7 @@ body {
   z-index: 999;
 }
 
-/* Ana Oyun Çerçevesi - Sabit Genişlik ve Yükseklik */
+/* Main game frame - fixed width and height */
 #app {
   width: 1360px;
   height: 820px;
@@ -60,7 +60,7 @@ body {
   position: relative;
 }
 
-/* Üst Başlık & Durum Çubuğu */
+/* Top header & status bar */
 #top-bar {
   height: 58px;
   flex-shrink: 0;
@@ -127,7 +127,7 @@ body {
   color: var(--amber);
 }
 
-/* Borsa Salonu Sahnesi - Sabit Yükseklik */
+/* Trading floor scene - fixed height */
 #floor-stage {
   position: relative;
   width: 100%;
@@ -191,7 +191,7 @@ body {
   }
 }
 
-/* Alt Terminal Alanı - Kalan Tüm Yüksekliği Sabit Doldurur */
+/* Bottom terminal area - fills all remaining height */
 #terminal-desk {
   flex: 1;
   padding: 14px 16px;
@@ -514,7 +514,7 @@ body {
   margin-bottom: 4px;
 }
 
-/* Alt Kayan Borsa Bandı */
+/* Bottom scrolling ticker tape */
 #ticker-bar {
   height: 36px;
   flex-shrink: 0;

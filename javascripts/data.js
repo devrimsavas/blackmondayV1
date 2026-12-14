@@ -114,7 +114,7 @@ const GAME_DATA = {
     },
   ],
 
-  // Sektörler arası korelasyon matrisi (Ekonomik etkileşimler)
+  // Cross-sector correlation matrix (economic linkages)
   sectorCorrelations: {
     AIRLINE: {
       AIRLINE: 1.0,
