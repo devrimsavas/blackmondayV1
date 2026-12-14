@@ -144,17 +144,76 @@ class MarketEngine {
     );
   }
 
+  // --- Option Pricing (Black-Scholes, zero interest rate) ---
+  normCdf(x) {
+    // Abramowitz & Stegun 7.1.26 approximation of the error function
+    const z = Math.abs(x) / Math.SQRT2;
+    const t = 1 / (1 + 0.3275911 * z);
+    const erf =
+      1 -
+      ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t -
+        0.284496736) *
+        t +
+        0.254829592) *
+        t *
+        Math.exp(-z * z);
+    return x >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
+  }
+
+  // Annualized implied volatility for a stock: the day's market volatility
+  // scaled by the stock's beta. Calm early October is roughly 25%, while
+  // Black Monday reaches about 150% at index level (the 1987 VXO closed at 150.19).
+  getImpliedVol(stock) {
+    return this.currentDay.vol * Math.sqrt(252) * stock.beta;
+  }
+
+  blackScholes(type, S, K, tradingDays, sigma) {
+    const intrinsic = type === "CALL" ? Math.max(0, S - K) : Math.max(0, K - S);
+    const T = tradingDays / 252;
+    if (T <= 0 || sigma <= 0) return intrinsic;
+    const sqrtT = Math.sqrt(T);
+    const d1 = (Math.log(S / K) + 0.5 * sigma * sigma * T) / (sigma * sqrtT);
+    const d2 = d1 - sigma * sqrtT;
+    if (type === "CALL") {
+      return S * this.normCdf(d1) - K * this.normCdf(d2);
+    }
+    return K * this.normCdf(-d2) - S * this.normCdf(-d1);
+  }
+
+  // Option market makers widen quotes in a panic (up to +/-10% of fair value).
+  getOptionSpreadPct() {
+    return 0.1 * (this.getPanicPercent() / 100);
+  }
+
+  getOptionFairValue(opt) {
+    const s = this.stocks.find((x) => x.sym === opt.sym);
+    if (!s) return 0;
+    return this.blackScholes(
+      opt.type,
+      s.price,
+      opt.strike,
+      opt.daysLeft,
+      this.getImpliedVol(s),
+    );
+  }
+
+  // Ask price per share for a new 3-day at-the-money contract.
+  getOptionPremium(sym, type) {
+    const s = this.stocks.find((x) => x.sym === sym);
+    const fair = this.blackScholes(
+      type,
+      s.price,
+      s.price,
+      3,
+      this.getImpliedVol(s),
+    );
+    return Math.max(0.1, fair * (1 + this.getOptionSpreadPct()));
+  }
+
   getOptionsValue() {
     let total = 0;
     for (const opt of this.options) {
-      const s = this.stocks.find((x) => x.sym === opt.sym);
-      if (!s) continue;
-      const intrinsic =
-        opt.type === "CALL"
-          ? Math.max(0, s.price - opt.strike)
-          : Math.max(0, opt.strike - s.price);
-      const timeVal = opt.daysLeft * s.price * 0.015;
-      total += (intrinsic + timeVal) * opt.qty;
+      total += this.getOptionFairValue(opt) * opt.qty;
     }
     return total;
   }
@@ -522,7 +581,7 @@ class MarketEngine {
       return { ok: false, msg: `TRADING HALTED on ${sym}!` };
 
     const qty = contracts * 100;
-    const premiumPerShare = Math.max(1.2, s.price * 0.065);
+    const premiumPerShare = this.getOptionPremium(sym, type);
     const totalCost = Math.round(premiumPerShare * qty);
 
     if (totalCost > this.cash)
@@ -551,11 +610,15 @@ class MarketEngine {
     if (idx === -1) return { ok: false, msg: "Option expired." };
     const opt = this.options[idx];
     const s = this.stocks.find((x) => x.sym === opt.sym);
+    if (s.haltedSeconds > 0)
+      return { ok: false, msg: `TRADING HALTED on ${opt.sym}!` };
     const intrinsic =
       opt.type === "CALL"
         ? Math.max(0, s.price - opt.strike)
         : Math.max(0, opt.strike - s.price);
-    const payout = Math.round(intrinsic * opt.qty);
+    // Sell to close at the bid, or exercise if intrinsic value is higher.
+    const bid = this.getOptionFairValue(opt) * (1 - this.getOptionSpreadPct());
+    const payout = Math.round(Math.max(intrinsic, bid) * opt.qty);
     const netPnl = payout - opt.premiumPaid;
     this.recordTradePnl(`${opt.sym} ${opt.type}`, netPnl, opt.type === "PUT");
 
@@ -563,7 +626,7 @@ class MarketEngine {
     this.options.splice(idx, 1);
     return {
       ok: true,
-      msg: `Exercised ${opt.sym} ${opt.type}: Received $${payout.toLocaleString()} (Net: ${netPnl >= 0 ? "+" : ""}$${netPnl.toLocaleString()})`,
+      msg: `Closed ${opt.sym} ${opt.type}: Received $${payout.toLocaleString()} (Net: ${netPnl >= 0 ? "+" : ""}$${netPnl.toLocaleString()})`,
     };
   }
 
@@ -681,6 +744,21 @@ class MarketEngine {
 
   // --- Historical Fed Intervention & AI Rival Block Trades / Short Squeezes ---
   triggerHistoricalAndRivalMoves(day) {
+    if (day.date.startsWith("OCT 19")) {
+      // Weekend sell orders pile up: most NYSE stocks open sharply lower or late,
+      // so part of the crash is already priced in before the player can trade.
+      for (const s of this.stocks) {
+        this.jumpStockPrice(s, 1 - (0.06 + Math.random() * 0.04) * s.beta);
+      }
+      this.pushHeadline(
+        day.date,
+        "NYSE OPENING DELAYED: MASSIVE SELL IMBALANCE",
+        "Weekend sell orders swamp specialists. Blue chips open late and far below Friday's close.",
+        true,
+      );
+      return;
+    }
+
     if (day.date.startsWith("OCT 20")) {
       this.isingMagnetization = Math.min(0.45, this.isingMagnetization + 0.55);
       this.hawkesIntensity = Math.max(0.18, this.hawkesIntensity * 0.45);
