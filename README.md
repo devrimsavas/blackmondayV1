@@ -131,7 +131,7 @@ Personal **`STRESS`** rises with every trade (more for large orders, short sales
 - **Banking Credit Lines & Margin Calls:** Borrow or repay in `$25,000` tranches against dynamic collateral limits; falling below maintenance equity triggers forced liquidation.
 - **Insider Whispers & SEC Subpoena Raids:** Answer private-line phone tips or plant bullish/bearish press rumors (`$8,000`)—at the risk of triggering an **SEC subpoena raid** (Hire Lawyer, Plead the Fifth, or Shred Records).
 - **Rival Wall Street Desks & Lifestyle Perks:** Compete against AI funds (_Drexel Vulture Desk_, _Fidelity Pension Fund_, _Quantum Arb Partners_) and unlock 1987 status perks for prestige and stress relief.
-- **Procedural Web Audio Synthesizer (`audio.js`):** Zero-dependency Web Audio API engine generating NYSE opening/closing bells, teletype news bursts, private phone rings, panic crowd ambience, and crash alarms.
+- **Web Audio Sound Engine (`audio.js`):** Zero-dependency Web Audio API engine. A recorded trading-floor ambience crossfades from a calm murmur to a panicked buy/sell crowd as market panic rises (seamless loops, random start points, a full-panic surge at crash moments). NYSE bells, teletype bursts, private phone rings and crash alarms are synthesized procedurally. When the recordings cannot load (e.g. opening `index.html` via `file://`), a procedural noise bed takes over.
 
 ---
 
@@ -189,16 +189,18 @@ Personal **`STRESS`** rises with every trade (more for large orders, short sales
 ├── javascripts/
 │   ├── data.js             # 1987 equities, macro assets, profiles, headlines & events
 │   ├── engine.js           # Ising/Hawkes engine, options, banking, session state & audit builder
-│   ├── audio.js            # Procedural Web Audio API synthesizer & auto-unlock handler
+│   ├── audio.js            # Web Audio engine: recorded floor ambience, procedural effects & auto-unlock
 │   └── app.js              # DOM rendering, live loop, pause/restart modals & shortcuts
-└── public/images/          # Retro floor art, trader portraits, newsprint & Oct 20 archive scan
+└── public/
+    ├── audio/              # Trading-floor ambience loops (calm & panic, MP3)
+    └── images/             # Retro floor art, trader portraits, newsprint & Oct 20 archive scan
 ```
 
 ---
 
 ## Running Locally & Deployment
 
-The game is a static site with no build step or dependencies. Open `index.html` directly in a browser, or serve the folder locally:
+The game is a static site with no build step or dependencies. Open `index.html` directly in a browser, or serve the folder locally (needed for the recorded floor ambience, since browsers block loading audio files over `file://`):
 
 ```bash
 npx serve .
