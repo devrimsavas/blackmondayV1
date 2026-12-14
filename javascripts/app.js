@@ -1165,6 +1165,8 @@ function promptRestartGame() {
         primary: true,
         onClick: () => {
           stopLiveLoop();
+          // Keep the pagehide handler from saving the session back during the reload
+          isRestarting = true;
           sessionStorage.removeItem("bm1987_active_session");
           window.location.reload();
         },
@@ -1296,8 +1298,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Save the live intraday state (prices, clock) when leaving for another page.
-// Skipped on the title screen so an unstarted game is never restored.
+// Skipped on the title screen so an unstarted game is never restored, and
+// during a restart so the cleared session stays cleared.
+let isRestarting = false;
 window.addEventListener("pagehide", () => {
+  if (isRestarting) return;
   if (document.getElementById("remake-title-screen")) return;
   if (typeof engine.saveSessionState === "function") engine.saveSessionState();
 });
