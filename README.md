@@ -15,12 +15,15 @@ An authentic 16-bit Wall Street trading simulator inspired by the 1987 classic b
    - [3. Portfolio Insurance & Nonlinear Feedback Loops](#3-portfolio-insurance--nonlinear-feedback-loops)
    - [4. Microstructure Bid-Ask Spread & Specialist Halts](#4-microstructure-bid-ask-spread--specialist-halts)
    - [5. Behavioral Trader Stress & Fat-Finger Risk](#5-behavioral-trader-stress--fat-finger-risk)
-3. [Complete Gameplay & Trading Floor Suite](#complete-gameplay--trading-floor-suite)
-4. [Starting Desk Profiles & Modes](#starting-desk-profiles--modes)
-5. [Controls & Keyboard Shortcuts](#controls--keyboard-shortcuts)
-6. [Session Persistence, Pause & Broadsheet Audits](#session-persistence-pause--broadsheet-audits)
-7. [Project Architecture](#project-architecture)
-8. [Running Locally & Deployment](#running-locally--deployment)
+3. [Historical Fidelity & Simulation Limits](#historical-fidelity--simulation-limits)
+   - [What the Simulation Gets Right](#what-the-simulation-gets-right)
+   - [Where It Simplifies, and Why](#where-it-simplifies-and-why)
+4. [Complete Gameplay & Trading Floor Suite](#complete-gameplay--trading-floor-suite)
+5. [Starting Desk Profiles & Modes](#starting-desk-profiles--modes)
+6. [Controls & Keyboard Shortcuts](#controls--keyboard-shortcuts)
+7. [Session Persistence, Pause & Broadsheet Audits](#session-persistence-pause--broadsheet-audits)
+8. [Project Architecture](#project-architecture)
+9. [Running Locally & Deployment](#running-locally--deployment)
 
 ---
 
@@ -85,6 +88,36 @@ $$\text{Spread}_t = 0.2\% + 1.8\% \cdot \text{Panic}_t, \qquad \text{Panic}_t \i
 ### 5. Behavioral Trader Stress & Fat-Finger Risk
 
 Personal **`STRESS`** rises with every trade (more for large orders, short sales, options and planted rumors), with each bank loan, with rival short squeezes, and in Live mode with each second spent above 75% panic. It eases by about 8 points at each closing bell. Above **85% Stress**, every order has a 25% chance of a **fat-finger error** that doubles or halves its size. 1987 Yuppie Lifestyle perks cut stress immediately, soften future stress gains and speed up the nightly recovery.
+
+---
+
+## Historical Fidelity & Simulation Limits
+
+**BLACK MONDAY!** is a remake of a 1987 game about a crash whose outcome everyone already knows. That shapes every modeling choice: the goal is to let you live through October 1987 as it happened, not to predict a crash that might never come. The engine is best described as a **historically calibrated stochastic crash simulation**. It tells you what it models faithfully, where it simplifies, and why.
+
+### What the Simulation Gets Right
+
+- **The real October 1987 path.** Each day's trend is calibrated so the simulated DJIA follows the actual closes in both modes: Black Monday at about -22.6%, the Oct 20–21 rebound and Oct 22 near 1,950. *Why:* the historical calendar is the story you are playing.
+- **Volatility clustering.** The self-exciting Hawkes process makes turbulent days follow turbulent days; calm early October gives way to building stress from Oct 9 onward. *Why:* this is one of the most robust patterns in real markets, and it is what portfolio insurance amplified in 1987.
+- **Fat tails and crash asymmetry.** Poisson jumps follow the herd's direction, so falls come faster and harder than rises. *Why:* real return distributions are not Gaussian, and crashes are sharper than rallies.
+- **Herd behavior with hysteresis.** The Ising coupling $J = 1.35$ sits above the critical point, so once the crowd tips into panic it does not calm down by itself; it takes an outside shock like the Fed's Oct 20 pledge. *Why:* this mirrors how sentiment actually broke and recovered that week.
+- **Liquidity collapse.** Spreads widen with panic, specialists run out of bids, short sales are rejected and Live-mode halts freeze stocks. *Why:* on Black Monday, being right was not enough; you also had to get your order filled.
+- **Flight to safety.** Gold, Treasuries, the Deutsche Mark and the Yen rise as equities fall.
+- **Option prices that react to fear.** Black-Scholes premiums use the stock's own volatility: cheap in calm markets, about 150% implied volatility on Black Monday, matching the real 1987 VXO close of 150.19. Combined with the Oct 19 opening gap, cheap crash protection exists only before the weekend, just as it did in 1987.
+- **Internally consistent math.** Every equation in `about.html` is exactly what `engine.js` computes, with the parameters stated.
+
+### Where It Simplifies, and Why
+
+- **The crash is scheduled, not emergent.** About 19 of the roughly 23 percentage points that Black Monday loses come from the calibrated calendar trend (about -11%) and the opening gap (about -9%); the Ising herd, Hawkes cascade and jumps add texture and variation on top. A research-grade econophysics model would let the crash emerge on its own, on Oct 19, another day or not at all. *Why we chose this:* the outcome is known and is the whole point of the game. A Black Monday that sometimes never arrives would not be Black Monday.
+- **Classic mode has no intraday dynamics.** One turn is one trading day, so cascades build from day to day rather than within the session. *Why:* this keeps the turn-based pace of the 1987 original. Live mode, with 60 steps per day, captures intraday cascades.
+- **No individual agents or order book.** The Ising model tracks only the crowd's average sentiment, rival desks are scripted events, and market impact is a simple formula. *Why:* the game models the crowd, not each trader, which keeps it fast and readable in a browser.
+- **The DJIA here is not the real Dow.** It is an equal-weighted average of the game's 20 stocks, while the real Dow was a price-weighted index of 30 stocks. Individual stock paths are simulated; only the index path is calibrated to history. *Why:* the 20 tickers follow the cast of the 1987 game rather than the 1987 Dow.
+- **Simplified macro world.** Interest rates are not modeled, and safe-haven assets have their own independent noise instead of a full cross-asset correlation structure.
+- **Options ignore jumps and skew.** Black-Scholes assumes no jumps and the same volatility at every strike. *Why:* that is how options were priced going into October 1987; the volatility skew that prices crash risk only became standard after Black Monday.
+- **You know the future.** Every player knows the date of the crash, so the challenge is timing, leverage and liquidity, not prediction. Insider tips, rumors and the SEC exist to make that knowledge risky to exploit.
+- **Not statistically validated beyond the index path.** The engine is calibrated to the median daily DJIA moves; its return distribution has not been formally tested against 1987 data, and 16 trading days would be too few for a meaningful test.
+
+**In short:** the simulation keeps the spirit of a 1987 game, where the outcome is known and the drama lies in living through it, while making the mechanics underneath it credible. That is what makes **BLACK MONDAY!** different from both a scripted replay and an abstract market model.
 
 ---
 
