@@ -384,6 +384,118 @@
         </div>
       </section>
 
+      <!-- Section 4: Historical Fidelity & Simulation Limits -->
+      <section class="doc-section">
+        <h2>04. HISTORICAL FIDELITY &amp; SIMULATION LIMITS</h2>
+        <p class="section-lead">
+          This is a remake of a 1987 game about a crash whose outcome everyone
+          already knows. The goal is to let you live through October 1987 as it
+          happened, not to predict a crash that might never come. The engine is
+          best described as a
+          <strong>historically calibrated stochastic crash simulation</strong>.
+        </p>
+        <div class="two-col">
+          <div class="info-callout">
+            <h3>WHAT THE SIMULATION GETS RIGHT</h3>
+            <ul>
+              <li>
+                <strong>The Real October 1987 Path:</strong> Daily trends are
+                calibrated so the DJIA follows the actual closes in both modes:
+                Black Monday at about $-22.6\%$, the Oct 20&ndash;21 rebound and
+                Oct 22 near 1,950.
+              </li>
+              <li>
+                <strong>Volatility Clustering:</strong> The self-exciting Hawkes
+                process makes turbulent days follow turbulent days, the pattern
+                portfolio insurance amplified in 1987.
+              </li>
+              <li>
+                <strong>Fat Tails &amp; Crash Asymmetry:</strong> Jumps follow
+                the herd, so falls come faster and harder than rises.
+              </li>
+              <li>
+                <strong>Herd Hysteresis:</strong> With $J = 1.35$ above the
+                critical point, a panicked crowd does not calm down by itself;
+                it takes an outside shock like the Fed's Oct 20 pledge.
+              </li>
+              <li>
+                <strong>Liquidity Collapse:</strong> Wider spreads, missing
+                bids, rejected short sales and halts. Being right was not
+                enough; you had to get filled.
+              </li>
+              <li>
+                <strong>Flight to Safety:</strong> Gold, Treasuries, the
+                Deutsche Mark and the Yen rise as equities fall.
+              </li>
+              <li>
+                <strong>Fear-Driven Option Prices:</strong> About 150% implied
+                volatility on Black Monday (the real 1987 VXO closed at
+                150.19), so cheap crash protection exists only before the
+                weekend.
+              </li>
+              <li>
+                <strong>Consistent Math:</strong> Every equation on this page is
+                exactly what the engine computes.
+              </li>
+            </ul>
+          </div>
+          <div class="info-callout">
+            <h3>WHERE IT SIMPLIFIES, AND WHY</h3>
+            <ul>
+              <li>
+                <strong>The Crash Is Scheduled, Not Emergent:</strong> About 19
+                of Black Monday's roughly 23 percentage points come from the
+                calibrated calendar trend (about $-11\%$) and the opening gap
+                (about $-9\%$); the herd, cascade and jumps add texture on top.
+                <em>Why:</em> the outcome is known and is the point of the game.
+                A Black Monday that sometimes never arrives would not be Black
+                Monday.
+              </li>
+              <li>
+                <strong>No Intraday Dynamics in Classic Mode:</strong> One turn
+                is one trading day. <em>Why:</em> it keeps the turn-based pace of
+                the 1987 original; Live mode captures intraday cascades.
+              </li>
+              <li>
+                <strong>No Individual Agents or Order Book:</strong> The Ising
+                model tracks only average sentiment and rivals are scripted.
+                <em>Why:</em> the game models the crowd, not each trader.
+              </li>
+              <li>
+                <strong>Not the Real Dow:</strong> The DJIA here is an
+                equal-weighted average of the game's 20 stocks, not the
+                price-weighted 30-stock Dow. <em>Why:</em> the tickers follow the
+                cast of the 1987 game.
+              </li>
+              <li>
+                <strong>Simplified Macro World:</strong> No interest rates, and
+                safe havens have their own independent noise.
+              </li>
+              <li>
+                <strong>Options Ignore Jumps &amp; Skew:</strong> <em>Why:</em>
+                that is how options were priced going into October 1987; the
+                volatility skew only became standard after Black Monday.
+              </li>
+              <li>
+                <strong>You Know the Future:</strong> The challenge is timing,
+                leverage and liquidity, not prediction. Tips, rumors and the SEC
+                make that knowledge risky to exploit.
+              </li>
+              <li>
+                <strong>Calibrated, Not Validated:</strong> Only the index path
+                is matched to 1987; 16 trading days are too few for a formal
+                statistical test.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="section-lead">
+          In short: the spirit of a 1987 game, where the outcome is known and
+          the drama lies in living through it, on top of mechanics that make it
+          credible. Neither a scripted replay nor an abstract market model.
+        </p>
+      </section>
+
       <footer class="doc-footer">
         <span
           >BLACK MONDAY! 2026 REMAKE &bull; DEVELOPED BY DEVRIM SAVAS
