@@ -809,10 +809,16 @@ class MarketEngine {
 
   simulateMarketStep(dt, recordHistory = false) {
     const day = this.currentDay;
+    // Live mode's 60 intraday steps let sentiment react within the day, so it
+    // uses its own calibrated drift to hit the same historical daily closes.
+    const drift =
+      this.mode === "LIVE" && day.liveDrift !== undefined
+        ? day.liveDrift
+        : day.drift;
 
     const couplingJ = 1.35;
     const externalField =
-      day.drift * 8 - day.fearBias - this.hawkesIntensity * 0.45;
+      drift * 8 - day.fearBias - this.hawkesIntensity * 0.45;
     const targetM = Math.tanh(
       couplingJ * this.isingMagnetization + externalField,
     );
@@ -852,7 +858,7 @@ class MarketEngine {
 
       const herdDrift = this.isingMagnetization * 0.018;
       const hawkesDrag = -this.hawkesIntensity * 0.025 * s.beta;
-      const mu = day.drift * s.beta + herdDrift + hawkesDrag;
+      const mu = drift * s.beta + herdDrift + hawkesDrag;
 
       const sectorZ = correlatedSectorShock[s.sector] || 0;
       const idioZ = this.gaussianRandom();
@@ -922,7 +928,7 @@ class MarketEngine {
         -0.12,
         Math.min(
           0.2,
-          (day.drift * m.crashBeta + flightToSafety) * dt + diffusion,
+          (drift * m.crashBeta + flightToSafety) * dt + diffusion,
         ),
       );
       m.price = Math.max(5.0, Number((m.price * (1 + pctMove)).toFixed(2)));
