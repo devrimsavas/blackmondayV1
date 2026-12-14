@@ -258,7 +258,8 @@ function renderStockTicket() {
   const s = engine.stocks.find((x) => x.sym === selectedStockSym);
   const { bid, ask } = engine.getBidAsk(s.price);
   const maxBuy = Math.max(0, Math.floor(engine.cash / ask));
-  const optPremium100 = Math.round(Math.max(1.2, s.price * 0.065) * 100);
+  const callPremium100 = Math.round(engine.getOptionPremium(s.sym, "CALL") * 100);
+  const putPremium100 = Math.round(engine.getOptionPremium(s.sym, "PUT") * 100);
   const bullPct = Math.round(((engine.isingMagnetization + 1) / 2) * 100);
 
   tradeTicket.innerHTML = `
@@ -280,8 +281,8 @@ function renderStockTicket() {
       <button id="act-cover" class="btn-cover">COVER SHORT [C]</button>
     </div>
     <div class="action-grid" style="margin-top:2px;">
-      <button id="act-call" class="btn-small" style="border-color:#2ec4b6; color:#2ec4b6;">CALL ($${optPremium100})</button>
-      <button id="act-put" class="btn-small" style="border-color:#ffb703; color:#ffb703;">PUT ($${optPremium100})</button>
+      <button id="act-call" class="btn-small" style="border-color:#2ec4b6; color:#2ec4b6;">CALL ($${callPremium100})</button>
+      <button id="act-put" class="btn-small" style="border-color:#ffb703; color:#ffb703;">PUT ($${putPremium100})</button>
       <button id="act-stoploss" class="btn-small" style="border-color:#ff4d4d; color:#ff4d4d;">STOP-LOSS -6%</button>
       <button id="act-limitbuy" class="btn-small" style="border-color:#34d1bf; color:#34d1bf;">LIMIT BUY -5%</button>
     </div>
@@ -471,16 +472,11 @@ function renderPortfolio() {
   }
 
   for (const opt of engine.options) {
-    const s = engine.stocks.find((x) => x.sym === opt.sym);
-    const intrinsic =
-      opt.type === "CALL"
-        ? Math.max(0, s.price - opt.strike)
-        : Math.max(0, opt.strike - s.price);
-    const val = Math.round(intrinsic * opt.qty);
+    const val = Math.round(engine.getOptionFairValue(opt) * opt.qty);
     items.push(`
       <div class="ledger-row" style="font-size:0.84rem;">
         <span>OPT ${opt.type} ${opt.qty} ${opt.sym} @$${opt.strike.toFixed(0)} (${opt.daysLeft}d) — Val: $${val}</span>
-        <button class="btn-small" data-ex-opt="${opt.id}" style="padding:2px 6px;">EXERCISE</button>
+        <button class="btn-small" data-ex-opt="${opt.id}" style="padding:2px 6px;">CLOSE</button>
       </div>
     `);
   }

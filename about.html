@@ -252,17 +252,34 @@
             enforces liquidity halts under extreme order imbalances:
           </p>
           <div class="formula-box">
-            $$V_{\text{Call}}(t) = 100 \cdot \Big(\max(0, S_t - K) + \theta
-            \cdot \tau \, S_t\Big), \qquad V_{\text{Put}}(t) = 100 \cdot
-            \Big(\max(0, K - S_t) + \theta \cdot \tau \, S_t\Big)$$
+            $$V_{\text{Put}} = 100 \cdot \Big(K \, N(-d_2) - S_t \, N(-d_1)\Big),
+            \qquad d_{1,2} = \frac{\ln(S_t / K) \pm \tfrac{1}{2}\sigma_i^2
+            \tau}{\sigma_i \sqrt{\tau}}, \qquad \sigma_i = \sigma_{\text{day}}
+            \sqrt{252} \cdot \beta_i$$
           </div>
           <ul class="var-list">
             <li>
-              <strong>Payoff &amp; Time Decay ($\tau \in \{0,1,2,3\}$):</strong>
+              <strong>Black-Scholes Pricing:</strong> Calls and puts are priced
+              with Black-Scholes (zero interest rate). Implied volatility
+              $\sigma_i$ follows the day's market volatility scaled by stock
+              beta: about 25% in calm early October and about 150% at index
+              level on Black Monday (the 1987 VXO closed at 150.19). Market
+              makers widen option quotes by up to ±10% in a panic, and the
+              <strong>CLOSE</strong> button sells at the bid (or exercises,
+              whichever pays more).
+            </li>
+            <li>
+              <strong>Payoff &amp; Time Decay ($\tau \in \{0,1,2,3\}$ days):</strong>
               Each contract covers 100 shares at strike $K = S_0$ with a 3-day
               expiration window. Put options generate exponential returns during
               Black Monday crashes, while expiring worthless if a rally
               persists.
+            </li>
+            <li>
+              <strong>Oct 19 Opening Gap:</strong> Weekend sell orders hit the
+              open, so every stock starts Black Monday 6–10% (times beta) below
+              Friday's close. Cheap crash protection was only available on
+              Friday, October 16.
             </li>
             <li>
               <strong>Order-Book Slippage ($\Delta S_{\text{impact}}$):</strong>

@@ -86,7 +86,8 @@ Personal **`STRESS`** rises with leverage, drawdown velocity, and live clock pre
 
 - **20 NYSE Blue-Chip Equities:** Trade across Airlines, Auto, Metals, Tech, Energy, Retail, Defense, and Finance (`AMER.AIR`, `IBM`, `EXXON`, `MERCK`, `GEN.ELEC`, etc.) with real-time sparkline charts and sector betas.
 - **4 Safe-Haven Macro Instruments:** Rotate capital during equity panics into **Gold (`GOLD`)**, **30-Year U.S. Treasury Bonds (`TBOND`)**, **Deutsche Mark (`DEM`)**, and **Japanese Yen (`JPY`)**.
-- **Short Selling & 3-Day Options:** Profit from downward cascades using short positions or leveraged **CALL / PUT** option contracts.
+- **Short Selling & 3-Day Options:** Profit from downward cascades using short positions (50% margin locked) or leveraged **CALL / PUT** option contracts priced with Black-Scholes, where implied volatility follows the market (about 25% in calm early October, about 150% on Black Monday).
+- **Oct 19 Opening Gap:** Weekend sell orders hit the open, so Black Monday starts far below Friday's close; cheap crash protection is only available on Friday, October 16.
 - **Automated Risk Orders:** Deploy standing **Stop-Loss (-6%)** and **Limit-Buy (-5%)** triggers.
 - **Banking Credit Lines & Margin Calls:** Borrow or repay in `$25,000` tranches against dynamic collateral limits; falling below maintenance equity triggers forced liquidation.
 - **Insider Whispers & SEC Subpoena Raids:** Answer private-line phone tips or plant bullish/bearish press rumors (`$8,000`)—at the risk of triggering an **SEC subpoena raid** (Hire Lawyer, Plead the Fifth, or Shred Records).
