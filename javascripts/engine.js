@@ -86,14 +86,15 @@ class MarketEngine {
     return GAME_DATA.tradingDays[this.dayIndex];
   }
 
-  // --- Econophysics Telemetry (Ising Herd Alignment & Hawkes Branching Ratio) ---
+  // --- Econophysics Telemetry (Ising Herd Alignment & Hawkes Intensity) ---
   getEconophysicsMetrics() {
     const isingPct = Math.max(
       -100,
       Math.min(100, Math.round(this.isingMagnetization * 100)),
     );
-    const hawkesRatio = Math.min(0.99, +this.hawkesIntensity.toFixed(2));
-    return { isingPct, hawkesRatio };
+    // Current Hawkes cascade intensity lambda(t), not the branching ratio alpha/beta.
+    const hawkesLambda = +this.hawkesIntensity.toFixed(2);
+    return { isingPct, hawkesLambda };
   }
 
   getPanicPercent() {
@@ -740,6 +741,9 @@ class MarketEngine {
     this.isingMagnetization +=
       (targetM - this.isingMagnetization) * Math.min(1, dt * 3.5);
 
+    // Discrete Hawkes intensity with an exponential kernel: lambda decays toward
+    // the daily baseline at about 1.8 per trading day and jumps on sell events
+    // (herd-panic bursts below, large sell orders in applyMarketImpact).
     const baselineLambda = Math.max(0.02, day.fearBias * 0.35);
     this.hawkesIntensity +=
       (baselineLambda - this.hawkesIntensity) * Math.min(1, dt * 1.8);

@@ -200,6 +200,15 @@
               gradually cools over time at rate $\beta$ unless new sell waves
               keep $\lambda(t)$ above critical stability.
             </li>
+            <li>
+              <strong>Discrete Implementation:</strong> The engine keeps
+              $\lambda$ as a single state variable that decays toward the daily
+              baseline $\lambda_0$ at $\beta \approx 1.8$ per trading day and
+              jumps by $\alpha$ at each sell event (herd-panic bursts while
+              $M_t &lt; -0.55$, or large sell orders). The terminal's
+              <strong>HAWKES λ</strong> gauge shows this current intensity
+              $\lambda(t)$, not the branching ratio $\alpha / \beta$.
+            </li>
           </ul>
         </article>
 

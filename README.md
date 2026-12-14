@@ -44,21 +44,24 @@ Every equity and macro instrument in **BLACK MONDAY!** evolves dynamically throu
 
 Trader order flow across the NYSE floor is modeled as a mean-field **Ising spin system**, where individual traders align with crowd sentiment through social coupling strength $J$ and external macro news fields $h_t$:
 
-$$m_{t+1} = \tanh\!\Big(\beta \big(J \cdot m_t + h_t\big)\Big) + \varepsilon_t$$
+$$m^{*}_t = \tanh\!\big(J \cdot m_t + h_t - \gamma \cdot \lambda_t\big), \qquad m_{t+\Delta t} = m_t + k \, \Delta t \, (m^{*}_t - m_t)$$
 
 - **$m_t \in [-1, +1]$**: Net herd magnetization displayed live in the telemetry bar as **`ISING HERD`** (`-100%` synchronized panic liquidation to `+100%` speculative euphoria).
-- **$\beta = 1 / T_{\text{market}}$**: Inverse market temperature. When $\beta J > 1$, the market crosses a **critical phase transition** into self-reinforcing herding.
+- **$J = 1.35$**: Imitation coupling. Because $J > 1$ (above the mean-field critical point), small negative shocks can tip the crowd into self-reinforcing panic.
+- **$h_t$**: Daily macro field from the October 1987 calendar (drift and fear bias); **$\gamma \lambda_t$** couples Hawkes sell pressure back into sentiment. $m_t$ relaxes toward $m^{*}_t$ at rate $k = 3.5$ per trading day.
 
 ### 2. Hawkes Self-Exciting Cascade Process ($\lambda(t)$)
 
 Financial crashes cluster in time because large sell-offs trigger stop-loss cascades, margin calls, and secondary panic. Order arrival intensity follows a **Hawkes self-exciting point process**:
 
-$$\lambda(t) = \mu + \sum_{t_i < t} \alpha \, e^{-\gamma (t - t_i)}$$
+$$\lambda(t) = \lambda_0 + \sum_{t_i < t} \alpha \, e^{-\beta (t - t_i)}$$
 
-- **Branching Ratio ($\eta = \alpha / \gamma$)**: Monitored in real time via the **`HAWKES η`** indicator:
-  - **$\eta < 0.50$ (Subcritical):** Exogenous shocks decay rapidly.
-  - **$0.50 \le \eta < 0.85$ (Elevated Clustering):** Volatility aftershocks persist across ticks.
-  - **$\eta \to 1.00$ (Criticality):** Endogenous crash cascades sustain themselves without new external headlines.
+The engine keeps $\lambda$ as a single state variable: it decays toward the daily baseline $\lambda_0$ at $\beta \approx 1.8$ per trading day and jumps by $\alpha$ at each sell event (herd-panic bursts while $m_t < -0.55$, or large sell orders). $\lambda$ raises the price-jump probability and adds a beta-scaled downward drag to every stock.
+
+- **`HAWKES λ` indicator** shows the current intensity $\lambda(t)$:
+  - **$\lambda < 0.45$ (Calm):** Shocks decay quickly.
+  - **$0.45 \le \lambda < 0.78$ (Clustering):** Volatility aftershocks persist.
+  - **$\lambda > 0.85$ (Cascade):** Program-trading flash headlines and, in Live mode above $0.95$, specialist trading halts.
 
 ### 3. Portfolio Insurance & Nonlinear Feedback Loops
 
@@ -66,11 +69,11 @@ Modeled directly on 1987 institutional **Portfolio Insurance** algorithms (which
 
 ### 4. Microstructure Bid-Ask Spread & Specialist Halts
 
-All executions clear against dynamic **BID** and **ASK** spreads governed by systemic panic and order size $Q$:
+All executions clear against dynamic **BID** and **ASK** spreads that widen with systemic panic; large orders also move the price itself (market impact, capped at ±3.5% per order):
 
-$$\text{Spread}_t = \text{Spread}_0 \cdot \left(1 + \kappa_1 \cdot \text{Panic}_t + \kappa_2 \cdot \frac{Q}{\text{Liquidity}}\right)$$
+$$\text{Spread}_t = 0.2\% + 1.8\% \cdot \text{Panic}_t, \qquad \text{Panic}_t \in [0, 1]$$
 
-- **NYSE Specialist Trading Halts (Oct 19):** Blue-chip issues can temporarily enter **`HALT`** status when order imbalances overwhelm specialist capital, freezing execution until liquidity rebalances.
+- **NYSE Specialist Trading Halts (Live mode):** Stocks can temporarily enter **`HALT`** status when order imbalances overwhelm specialist capital, freezing execution until liquidity rebalances.
 - **Fed Liquidity Injection (Oct 20):** Central bank intervention compresses spreads and restores market depth.
 
 ### 5. Behavioral Trader Stress & Fat-Finger Risk
@@ -82,7 +85,7 @@ Personal **`STRESS`** rises with leverage, drawdown velocity, and live clock pre
 ## Complete Gameplay & Trading Floor Suite
 
 - **20 NYSE Blue-Chip Equities:** Trade across Airlines, Auto, Metals, Tech, Energy, Retail, Defense, and Finance (`AMER.AIR`, `IBM`, `EXXON`, `MERCK`, `GEN.ELEC`, etc.) with real-time sparkline charts and sector betas.
-- **4 Safe-Haven Macro Instruments:** Rotate capital during equity panics into **Gold (`GOLD`)**, **30-Year U.S. Treasury Bonds (`TBOND`)**, **Swiss Franc (`CHF`)**, and **Japanese Yen (`JPY`)**.
+- **4 Safe-Haven Macro Instruments:** Rotate capital during equity panics into **Gold (`GOLD`)**, **30-Year U.S. Treasury Bonds (`TBOND`)**, **Deutsche Mark (`DEM`)**, and **Japanese Yen (`JPY`)**.
 - **Short Selling & 3-Day Options:** Profit from downward cascades using short positions or leveraged **CALL / PUT** option contracts.
 - **Automated Risk Orders:** Deploy standing **Stop-Loss (-6%)** and **Limit-Buy (-5%)** triggers.
 - **Banking Credit Lines & Margin Calls:** Borrow or repay in `$25,000` tranches against dynamic collateral limits; falling below maintenance equity triggers forced liquidation.

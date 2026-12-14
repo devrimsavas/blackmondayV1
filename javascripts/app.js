@@ -96,18 +96,18 @@ function renderHeader() {
     elStress.className = `val ${engine.stress >= 80 ? "neg" : engine.stress >= 50 ? "warn" : "pos"}`;
   }
 
-  // Live Econophysics Telemetry (Ising Herd Alignment & Hawkes Branching Ratio)
+  // Live Econophysics Telemetry (Ising Herd Alignment & Hawkes Intensity)
   if (
     elIsing &&
     elHawkes &&
     typeof engine.getEconophysicsMetrics === "function"
   ) {
-    const { isingPct, hawkesRatio } = engine.getEconophysicsMetrics();
+    const { isingPct, hawkesLambda } = engine.getEconophysicsMetrics();
     elIsing.textContent = `${isingPct >= 0 ? "+" : ""}${isingPct}%`;
     elIsing.className = `val ${isingPct <= -35 ? "neg" : isingPct >= 20 ? "pos" : "warn"}`;
 
-    elHawkes.textContent = hawkesRatio.toFixed(2);
-    elHawkes.className = `val ${hawkesRatio >= 0.78 ? "neg" : hawkesRatio >= 0.45 ? "warn" : "pos"}`;
+    elHawkes.textContent = hawkesLambda.toFixed(2);
+    elHawkes.className = `val ${hawkesLambda >= 0.78 ? "neg" : hawkesLambda >= 0.45 ? "warn" : "pos"}`;
   }
 
   // Dynamic Character Portrait Mood (Boom Glow vs. Stress/Loss Sweat)
