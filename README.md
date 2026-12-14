@@ -28,8 +28,8 @@ An authentic 16-bit Wall Street trading simulator inspired by the 1987 classic b
 
 Dedicated historical archive module accessible directly from both the title screen and the live terminal bar:
 
-- **The Crash of October 19, 1987:** Documents the largest single-day percentage collapse in Wall Street history, when the **Dow Jones Industrial Average (DJIA)** plunged **508.00 points (-22.61%)** from `2,246.74` to `1,738.74` on a record **604.3 million shares**, wiping out over **$500 billion** in U.S. equity value.
-- **Global 24-Hour Contagion:** Tracks the cascade across international exchanges—**Hong Kong (-45.5% over the week)**, **Tokyo (-14.9%)**, and **London (-26.4%)**—before New York opened.
+- **The Crash of October 19, 1987:** Documents the largest single-day percentage collapse in Wall Street history, when the **Dow Jones Industrial Average (DJIA)** plunged **508.00 points (-22.61%)** from `2,246.74` to `1,738.74` on a record **604.3 million shares**, wiping out over **\$500 billion** in U.S. equity value.
+- **Global 24-Hour Contagion:** Tracks the cascade across international exchanges: Hong Kong's Hang Seng lost **420.81 points (about 10%)** before New York opened, London lost **23% in two days**, Tokyo fell **14.9% on October 20**, and Hong Kong ended October down **about 45%**.
 - **Terrible Tuesday (Oct 20, 1987) & Federal Reserve Rescue:** Covers clearinghouse gridlock and Fed Chairman **Alan Greenspan's** historic pre-market liquidity pledge that triggered a `+102.27` point rebound.
 - **Regulatory Legacy:** Details the Brady Commission findings and the introduction of modern NYSE **market-wide circuit breakers**.
 - **Interactive Archival Front Page:** Includes a high-resolution October 20, 1987 broadsheet front-page scan (`public/images/oct20_real_paper.jpg`) with full-screen lightbox zoom inspection.
@@ -38,34 +38,37 @@ Dedicated historical archive module accessible directly from both the title scre
 
 ## Econophysics & Quantitative Market Engine (`about.html`)
 
-Every equity and macro instrument in **BLACK MONDAY!** evolves dynamically through a coupled stochastic econophysics engine (`javascripts/engine.js`) documented in full mathematical detail inside **`about.html`**:
+Every equity and macro instrument in **BLACK MONDAY!** evolves through a coupled stochastic engine (`javascripts/engine.js`), documented equation by equation in **`about.html`**. Each step uses $\Delta t = 1$ trading day per turn (Classic mode) or $\Delta t = 1/60$ per real-time second (Live mode). Each day's trend is calibrated so the simulated DJIA follows the real October 1987 closes: Black Monday comes out at about **-22.6%** and October 22 near **1,950**, in both modes.
 
 ### 1. Ising Model of Herd Alignment ($m_t$)
 
-Trader order flow across the NYSE floor is modeled as a mean-field **Ising spin system**, where individual traders align with crowd sentiment through social coupling strength $J$ and external macro news fields $h_t$:
+Trader order flow is modeled as a mean-field **Ising spin system**: traders imitate the crowd through a coupling $J$ and react to a daily macro field $h_t$. The engine tracks the crowd's average spin $m_t$, which relaxes toward the mean-field equilibrium:
 
-$$m^{*}_t = \tanh\!\big(J \cdot m_t + h_t - \gamma \cdot \lambda_t\big), \qquad m_{t+\Delta t} = m_t + k \, \Delta t \, (m^{*}_t - m_t)$$
+$$m^{*}_t = \tanh\!\big(J \cdot m_t + h_t - \gamma \cdot \lambda_t\big), \qquad m_{t+\Delta t} = m^{*}_t + (m_t - m^{*}_t)\, e^{-k \Delta t}$$
 
-- **$m_t \in [-1, +1]$**: Net herd magnetization displayed live in the telemetry bar as **`ISING HERD`** (`-100%` synchronized panic liquidation to `+100%` speculative euphoria).
-- **$J = 1.35$**: Imitation coupling. Because $J > 1$ (above the mean-field critical point), small negative shocks can tip the crowd into self-reinforcing panic.
-- **$h_t$**: Daily macro field from the October 1987 calendar (drift and fear bias); **$\gamma \lambda_t$** couples Hawkes sell pressure back into sentiment. $m_t$ relaxes toward $m^{*}_t$ at rate $k = 3.5$ per trading day.
+- **$m_t \in [-1, +1]$**: Net herd magnetization, shown live as **`ISING HERD`** (`-100%` synchronized panic selling to `+100%` euphoria).
+- **$J = 1.35$**: Above the mean-field critical point $J = 1$, the crowd has two stable states, so a strong negative field can flip it into self-reinforcing panic that does not reverse on its own.
+- **$h_t$**: Daily macro field from the October 1987 calendar (trend and fear bias); **$\gamma \lambda_t$** ($\gamma = 0.45$) feeds Hawkes sell pressure back into sentiment; **$k = 3.5$** per trading day.
 
 ### 2. Hawkes Self-Exciting Cascade Process ($\lambda(t)$)
 
-Financial crashes cluster in time because large sell-offs trigger stop-loss cascades, margin calls, and secondary panic. Order arrival intensity follows a **Hawkes self-exciting point process**:
+Crashes cluster in time because selling triggers more selling. Sell-event intensity follows a **Hawkes process** with an exponential kernel:
 
-$$\lambda(t) = \lambda_0 + \sum_{t_i < t} \alpha \, e^{-\beta (t - t_i)}$$
+$$\lambda(t) = \lambda_0(t) + \sum_{t_k < t} \alpha_k \, e^{-\beta (t - t_k)}, \qquad \beta = 1.8 \text{ per trading day}$$
 
-The engine keeps $\lambda$ as a single state variable: it decays toward the daily baseline $\lambda_0$ at $\beta \approx 1.8$ per trading day and jumps by $\alpha$ at each sell event (herd-panic bursts while $m_t < -0.55$, or large sell orders). $\lambda$ raises the price-jump probability and adds a beta-scaled downward drag to every stock.
-
-- **`HAWKES λ` indicator** shows the current intensity $\lambda(t)$:
+- **Self-excitation:** $\lambda$ raises the rate of price jumps, and every downward jump adds $\alpha = 0.3$ back into $\lambda$.
+- **Branching ratio:** at most $n = 20 \times 0.15 \times 0.3 / 1.8 = 0.5$ (when every jump is downward), so cascades cluster but stay subcritical.
+- **External excitation:** herd-panic bursts ($\alpha = 0.28$ while $m_t < -0.55$) and large player sell orders.
+- **`HAWKES λ` indicator** shows the current intensity $\lambda(t)$ (capped at 1.6):
   - **$\lambda < 0.45$ (Calm):** Shocks decay quickly.
   - **$0.45 \le \lambda < 0.78$ (Clustering):** Volatility aftershocks persist.
   - **$\lambda > 0.85$ (Cascade):** Program-trading flash headlines and, in Live mode above $0.95$, specialist trading halts.
 
 ### 3. Portfolio Insurance & Nonlinear Feedback Loops
 
-Modeled directly on 1987 institutional **Portfolio Insurance** algorithms (which mechanically sold index futures as spot prices fell), downward drawdowns past critical thresholds inject reflexive selling pressure into equity returns—generating realistic fat-tailed kurtosis and asymmetric crash dynamics.
+1987 **Portfolio Insurance** algorithms mechanically sold index futures as prices fell. The engine represents this as the Hawkes feedback loop: falling prices produce downward jumps, which raise $\lambda$, which drags every stock's drift down by $0.025 \, \lambda \beta_i$, triggers more jumps and pushes herd sentiment toward panic. Together with the Poisson jumps, this produces fat-tailed, asymmetric crash dynamics.
+
+Prices themselves follow a **Merton-style jump-diffusion**: $\Delta S_i / S_i = \mu_i \Delta t + \sigma_{\text{day}} \beta_i \sqrt{\Delta t}\, Z_i + J_i$. The shocks $Z_i$ are 65% sector-driven, drawn through the Cholesky factor of a $7 \times 7$ sector correlation matrix so the sector correlations come out exactly as specified, and 35% stock-specific.
 
 ### 4. Microstructure Bid-Ask Spread & Specialist Halts
 
@@ -73,12 +76,15 @@ All executions clear against dynamic **BID** and **ASK** spreads that widen with
 
 $$\text{Spread}_t = 0.2\% + 1.8\% \cdot \text{Panic}_t, \qquad \text{Panic}_t \in [0, 1]$$
 
-- **NYSE Specialist Trading Halts (Live mode):** Stocks can temporarily enter **`HALT`** status when order imbalances overwhelm specialist capital, freezing execution until liquidity rebalances.
-- **Fed Liquidity Injection (Oct 20):** Central bank intervention compresses spreads and restores market depth.
+- **Specialist liquidity freezes:** Above 80% panic, sell orders can find no bid or only a partial fill, and short sales can be rejected.
+- **NYSE Specialist Trading Halts (Live mode):** When $\lambda > 0.95$ and a stock moves more than 4.5% in one tick, its trading can be suspended for 12 seconds.
+- **Oct 19 Opening Gap:** Weekend sell orders hit the open, so every stock starts Black Monday 6–10% (times beta) below Friday's close.
+- **Fed Liquidity Injection (Oct 20):** The Fed's pledge cuts Hawkes intensity, lifts herd sentiment (which narrows spreads), and gaps tech and defensive blue chips up 6–11% at the open.
+- **Options:** 3-day contracts priced with **Black-Scholes**, using the stock's own volatility annualized ($\sigma_{\text{day}} \sqrt{252} \, \beta_i$): about 25% in calm early October, about 150% at index level on Black Monday (the 1987 VXO closed at 150.19).
 
 ### 5. Behavioral Trader Stress & Fat-Finger Risk
 
-Personal **`STRESS`** rises with leverage, drawdown velocity, and live clock pressure. Above **85% Stress**, order tickets become vulnerable to **fat-finger execution errors** (unintended order sizing). Players relieve stress through disciplined deleveraging or 1987 Yuppie Lifestyle perks.
+Personal **`STRESS`** rises with every trade (more for large orders, short sales, options and planted rumors), with each bank loan, with rival short squeezes, and in Live mode with each second spent above 75% panic. It eases by about 8 points at each closing bell. Above **85% Stress**, every order has a 25% chance of a **fat-finger error** that doubles or halves its size. 1987 Yuppie Lifestyle perks cut stress immediately, soften future stress gains and speed up the nightly recovery.
 
 ---
 
@@ -86,7 +92,7 @@ Personal **`STRESS`** rises with leverage, drawdown velocity, and live clock pre
 
 - **20 NYSE Blue-Chip Equities:** Trade across Airlines, Auto, Metals, Tech, Energy, Retail, Defense, and Finance (`AMER.AIR`, `IBM`, `EXXON`, `MERCK`, `GEN.ELEC`, etc.) with real-time sparkline charts and sector betas.
 - **4 Safe-Haven Macro Instruments:** Rotate capital during equity panics into **Gold (`GOLD`)**, **30-Year U.S. Treasury Bonds (`TBOND`)**, **Deutsche Mark (`DEM`)**, and **Japanese Yen (`JPY`)**.
-- **Short Selling & 3-Day Options:** Profit from downward cascades using short positions (50% margin locked) or leveraged **CALL / PUT** option contracts priced with Black-Scholes, where implied volatility follows the market (about 25% in calm early October, about 150% on Black Monday).
+- **Short Selling & 3-Day Options:** Profit from downward cascades using short positions (50% margin locked) or leveraged **CALL / PUT** option contracts priced with Black-Scholes.
 - **Oct 19 Opening Gap:** Weekend sell orders hit the open, so Black Monday starts far below Friday's close; cheap crash protection is only available on Friday, October 16.
 - **Automated Risk Orders:** Deploy standing **Stop-Loss (-6%)** and **Limit-Buy (-5%)** triggers.
 - **Banking Credit Lines & Margin Calls:** Borrow or repay in `$25,000` tranches against dynamic collateral limits; falling below maintenance equity triggers forced liquidation.
@@ -103,7 +109,7 @@ Personal **`STRESS`** rises with leverage, drawdown velocity, and live clock pre
 | Profile                 | Starting Cash | Starting Debt | Net Worth  | Strategic Role                                                     |
 | :---------------------- | :-----------: | :-----------: | :--------: | :----------------------------------------------------------------- |
 | **Junior Floor Trader** |   `$60,000`   |   `$10,000`   | `$50,000`  | Classic 1987 floor start with balanced risk and credit.            |
-| **Hedge Fund Titan**    |  `$500,000`   |  `$450,000`   | `$50,000`  | High-leverage institutional desk; extreme margin-call sensitivity. |
+| **Leveraged Hedge Fund** |  `$500,000`   |  `$450,000`   | `$50,000`  | High-leverage institutional desk; extreme margin-call sensitivity. |
 | **Bearish Contrarian**  |  `$110,000`   |     `$0`      | `$110,000` | Debt-free crisis hunter built to short overextended peaks.         |
 
 ### Gameplay Modes
@@ -154,3 +160,16 @@ Personal **`STRESS`** rises with leverage, drawdown velocity, and live clock pre
 │   └── app.js              # DOM rendering, live loop, pause/restart modals & shortcuts
 └── public/images/          # Retro floor art, trader portraits, newsprint & Oct 20 archive scan
 ```
+
+---
+
+## Running Locally & Deployment
+
+The game is a static site with no build step or dependencies. Open `index.html` directly in a browser, or serve the folder locally:
+
+```bash
+npx serve .
+```
+
+Any static host (GitHub Pages, Render static site, Netlify) can deploy the repository as-is.
+

@@ -80,8 +80,8 @@
                 <em>POLAROID</em> and <em>LOCKHEED</em>.
               </li>
               <li>
-                <strong>Classic Starting Ledger:</strong> $60,000 starting cash
-                paired with a $10,000 bank debt ($50,000 initial net worth).
+                <strong>Classic Starting Ledger:</strong> \$60,000 starting cash
+                paired with a \$10,000 bank debt (\$50,000 initial net worth).
               </li>
               <li>
                 <strong>Dual Gameplay Modes:</strong> Play the strategic
@@ -102,40 +102,55 @@
       <section class="doc-section">
         <h2>02. QUANTITATIVE &amp; ECONOPHYSICS SIMULATION ENGINE</h2>
         <p class="section-lead">
-          Rather than relying on basic uniform random numbers, the 2026 Remake
-          models the 20 NYSE equities and 4 safe-haven instruments as an
-          interacting complex financial system governed by coupled stochastic
-          differential equations and statistical physics:
+          The 2026 Remake models the 20 NYSE equities and 4 safe-haven
+          instruments as one coupled system: a jump-diffusion price process
+          whose drift and jumps are driven by a mean-field Ising herd and a
+          self-exciting Hawkes cascade. Every equation below is exactly what
+          <code>javascripts/engine.js</code> computes, stepped with
+          $\Delta t = 1$ trading day per turn (Classic mode) or
+          $\Delta t = 1/60$ per real-time second (Live mode). The daily trend
+          $d_t$ is calibrated so the simulated DJIA follows the real October
+          1987 closes (Black Monday: $-22.6\%$).
         </p>
 
         <!-- Model 1 -->
         <article class="model-card">
           <div class="model-tag">STOCHASTIC CALCULUS</div>
-          <h3>A. Merton Jump-Diffusion Process (Asset Price Dynamics)</h3>
+          <h3>A. Jump-Diffusion Price Process (Merton-Style)</h3>
           <p>
-            Each stock price $S_t$ evolves continuously in time according to a
-            Geometric Brownian Motion augmented by a compound Poisson jump
-            process to capture sudden news shocks, insider leaks, and flash
-            crashes:
+            Each stock $i$ follows a discretized geometric Brownian motion with
+            Poisson jumps:
           </p>
           <div class="formula-box">
-            $$dS_t = \mu_i S_t \, dt + \sigma_i S_t \, dW_t + S_t \, dJ_t$$
+            $$\frac{\Delta S_i}{S_i} = \mu_i \, \Delta t + \sigma_i
+            \sqrt{\Delta t} \, Z_i + J_i, \qquad \mu_i = d_t \beta_i + 0.018 \,
+            M_t - 0.025 \, \lambda_t \beta_i, \qquad \sigma_i =
+            \sigma_{\text{day}} \, \beta_i$$
           </div>
           <ul class="var-list">
             <li>
-              <strong>$\mu_i$ (Effective Drift):</strong> Combines the macro
-              historical trend of October 1987, stock beta ($\beta_i$), Ising
-              herd sentiment, and Hawkes sell-pressure.
+              <strong>$\mu_i$ (Drift):</strong> The day's calibrated 1987 trend
+              $d_t$ scaled by the stock's beta $\beta_i$, plus herd sentiment
+              $M_t$ (Model B) and a sell-pressure drag from the Hawkes intensity
+              $\lambda_t$ (Model C).
             </li>
             <li>
-              <strong>$\sigma_i \, dW_t$ (Wiener Diffusion):</strong> Gaussian
-              intraday volatility scaled by $\sqrt{dt}$ (where $dt = 1/60$ per
-              real-time second or $dt = 1$ per turn).
+              <strong>$Z_i$ (Diffusion):</strong> A unit-variance Gaussian
+              shock, 65% sector-driven and 35% stock-specific (Model D), so each
+              stock's daily volatility is exactly $\sigma_{\text{day}}
+              \beta_i$.
             </li>
             <li>
-              <strong>$dJ_t$ (Poisson Jump Term):</strong> Discrete price
-              discontinuities triggered by breaking wire headlines, planted
-              press rumors, or liquidity air-pockets.
+              <strong>$J_i$ (Poisson Jumps):</strong> Jumps arrive at rate
+              $0.04 + 0.15 \, \lambda_t$ per day with size $2$–$7\% \times
+              \beta_i$. Their direction follows the herd: down when $M_t &lt;
+              0$, up otherwise. Planted rumors ($\pm 9\%$ per day) and insider
+              tips add to the same term. A single step is capped at $-45\%$ /
+              $+35\%$.
+            </li>
+            <li>
+              <strong>DJIA:</strong> The equal-weighted average of the 20 stock
+              returns.
             </li>
           </ul>
         </article>
@@ -148,28 +163,40 @@
             Transition)
           </h3>
           <p>
-            Borrowed from ferromagnetism in statistical mechanics, econophysics
-            uses the <strong>Ising Model</strong> to explain how individual
-            traders flip from independent decision-making into synchronized
-            panic. Each AI market participant holds a spin state $s_i \in \{+1
-            \text{ (Buy)}, -1 \text{ (Sell)}\}$, yielding a collective market
-            magnetization $M \in [-1, +1]$:
+            Borrowed from ferromagnetism, the mean-field Ising model treats the
+            trading crowd as spins $s \in \{+1 \text{ (Buy)}, -1 \text{
+            (Sell)}\}$ that imitate each other. The engine tracks only their
+            average, the magnetization $M_t \in [-1, +1]$ (the
+            <strong>ISING HERD</strong> gauge). $M_t$ relaxes toward the
+            mean-field equilibrium $M^{*}_t$:
           </p>
           <div class="formula-box">
-            $$M_{t+\Delta t} = \tanh\!\Big( J \cdot M_t + h_{\text{macro}}(t) -
-            \gamma \cdot \lambda_t \Big)$$
+            $$M^{*}_t = \tanh\!\Big( J \, M_t + h_t - \gamma \, \lambda_t
+            \Big), \qquad M_{t+\Delta t} = M^{*}_t + \big(M_t -
+            M^{*}_t\big) \, e^{-k \Delta t}$$
           </div>
           <ul class="var-list">
             <li>
-              <strong>$J = 1.35$ (Imitation Coupling Constant):</strong> Because
-              $J &gt; 1$ exceeds the critical Curie threshold, small negative
-              shocks can trigger a non-linear <em>phase transition</em> into
-              collective panic ($M \to -1$).
+              <strong>$J = 1.35$ (Imitation Coupling):</strong> Above the
+              mean-field critical point $J = 1$, the crowd has two stable
+              states (optimism and panic). A strong enough negative field flips
+              it into collective selling ($M \to -1$), and it does not flip back
+              on its own: a phase transition with hysteresis.
             </li>
             <li>
-              <strong>$h_{\text{macro}}(t)$:</strong> External macro field
-              driven by interest rate spikes, trade deficits, and Fed liquidity
-              announcements.
+              <strong>$h_t = 8 \, d_t - f_t$ (Macro Field):</strong> Set by the
+              October 1987 calendar: the day's trend $d_t$ and its fear bias
+              $f_t$ (rate jitters, the trade deficit, triple witching).
+            </li>
+            <li>
+              <strong>$\gamma = 0.45$, $k = 3.5$ per day:</strong> Hawkes sell
+              pressure pushes sentiment down, and $M_t$ adjusts with exact
+              exponential relaxation, so a day means the same in both modes.
+            </li>
+            <li>
+              <strong>Shocks to $M_t$:</strong> The Fed's Oct 20 liquidity
+              pledge ($+0.55$), planted rumors ($\pm 0.14$), and large player
+              orders (sells over \$15,000: $-0.05$; buys: $+0.03$).
             </li>
           </ul>
         </article>
@@ -180,34 +207,39 @@
           <h3>C. Hawkes Self-Exciting Process (Portfolio Insurance Cascade)</h3>
           <p>
             The real-world catalyst of October 19, 1987 was computerized
-            <strong>Portfolio Insurance</strong>—automated stop-loss algorithms
-            that sold index futures whenever prices fell, which in turn forced
-            further selling. We model this feedback loop via a self-exciting
-            <strong>Hawkes Process</strong> intensity $\lambda(t)$:
+            <strong>Portfolio Insurance</strong>, which sold index futures
+            whenever prices fell, forcing further selling. The engine models
+            this feedback loop with a Hawkes intensity $\lambda(t)$ (the
+            <strong>HAWKES λ</strong> gauge):
           </p>
           <div class="formula-box">
-            $$\lambda(t) = \lambda_0 + \sum_{t_k &lt; t} \alpha \, e^{-\beta (t
-            - t_k)}$$
+            $$\lambda(t) = \lambda_0(t) + \sum_{t_k &lt; t} \alpha_k \,
+            e^{-\beta (t - t_k)}, \qquad \beta = 1.8 \text{ per day}, \qquad
+            \lambda_0(t) = \max\!\big(0.02, \; 0.35 \, f_t\big)$$
           </div>
           <ul class="var-list">
             <li>
-              <strong>$\alpha$ (Excitation Jump):</strong> Heavy institutional
-              sell orders—or large player short/liquidation orders—spike
-              $\lambda(t)$ upward.
+              <strong>Self-Excitation:</strong> $\lambda$ raises the rate of
+              price jumps (Model A), and every downward jump adds $\alpha =
+              0.3$ back into $\lambda$. Selling begets selling.
             </li>
             <li>
-              <strong>$e^{-\beta(t - t_k)}$ (Exponential Decay):</strong> Panic
-              gradually cools over time at rate $\beta$ unless new sell waves
-              keep $\lambda(t)$ above critical stability.
+              <strong>Branching Ratio:</strong> Each event triggers on average
+              $n = 20 \times 0.15 \times \alpha / \beta = 0.5$ further events
+              at most (when every jump is downward). Cascades cluster but stay
+              subcritical ($n &lt; 1$), so they burn out once the news flow
+              eases.
             </li>
             <li>
-              <strong>Discrete Implementation:</strong> The engine keeps
-              $\lambda$ as a single state variable that decays toward the daily
-              baseline $\lambda_0$ at $\beta \approx 1.8$ per trading day and
-              jumps by $\alpha$ at each sell event (herd-panic bursts while
-              $M_t &lt; -0.55$, or large sell orders). The terminal's
-              <strong>HAWKES λ</strong> gauge shows this current intensity
-              $\lambda(t)$, not the branching ratio $\alpha / \beta$.
+              <strong>External Excitation:</strong> Herd-panic bursts ($\alpha
+              = 0.28$ at rate $1.5$ per day while $M_t &lt; -0.55$) and large
+              player sell orders ($\alpha = \text{order value} / 400{,}000$).
+            </li>
+            <li>
+              <strong>Effects:</strong> $\lambda$ drags every stock's drift by
+              $-0.025 \, \lambda \beta_i$, fuels flight to safety, and pushes
+              herd sentiment down. The engine stores $\lambda$ as one state
+              variable (exact for an exponential kernel) and caps it at $1.6$.
             </li>
           </ul>
         </article>
@@ -219,11 +251,15 @@
           <p>
             The 20 equities are grouped into 7 economic sectors (<em
               >Airline, Auto, Energy, Defense, Tech, Consumer, Metals</em
-            >) coupled through a $7 \times 7$ correlation matrix $\mathbf{R}$:
+            >) coupled through a $7 \times 7$ correlation matrix $\mathbf{R}$.
+            Sector shocks are drawn with its Cholesky factor $\mathbf{L}$, so
+            their correlation is exactly $\mathbf{R}$:
           </p>
           <div class="formula-box">
-            $$Z_{\text{sector}, i} = \frac{1}{\sqrt{N}} \sum_{j=1}^{N} R_{ij} \,
-            \epsilon_j, \qquad \epsilon_j \sim \mathcal{N}(0, 1)$$
+            $$\mathbf{z}_{\text{sector}} = \mathbf{L} \, \boldsymbol{\epsilon},
+            \quad \mathbf{L}\mathbf{L}^{\top} = \mathbf{R}, \quad \epsilon_j
+            \sim \mathcal{N}(0, 1), \qquad Z_i = \sqrt{0.65} \, z_{\text{sector}(i)}
+            + \sqrt{0.35} \, \eta_i$$
           </div>
           <ul class="var-list">
             <li>
@@ -232,10 +268,13 @@
               airline margins (<em>AMER.AIR, DELTA AIR</em>).
             </li>
             <li>
-              <strong>Safe-Haven Inverse Beta:</strong> During equity panic
-              cascades ($M_t &lt; 0$), capital rotates into <em>Comex Gold</em>,
-              <em>30-Yr Treasury Bonds</em>, <em>Deutsche Mark</em>, and
-              <em>Japanese Yen</em>.
+              <strong>Safe-Haven Inverse Beta:</strong> <em>Comex Gold</em>,
+              <em>30-Yr Treasury Bonds</em>, <em>Deutsche Mark</em> and
+              <em>Japanese Yen</em> carry a negative crash beta $c_m$, so they
+              rise when the equity trend falls. On top, a flight-to-safety
+              drift $(-0.015 \, M_t + 0.02 \, \lambda_t) \, |c_m|$ lifts them
+              as the herd panics, with their own independent noise at 40% of
+              equity volatility.
             </li>
           </ul>
         </article>
@@ -247,51 +286,55 @@
             E. 3-Day Options Valuation, Market Impact &amp; Circuit Breakers
           </h3>
           <p>
-            To replicate the high-leverage derivatives and specialist order-book
-            failures of 1987, the engine prices 100-share Call/Put contracts and
-            enforces liquidity halts under extreme order imbalances:
+            Options are 100-share contracts struck at the current price ($K =
+            S_0$) with a 3-day expiry, priced with Black-Scholes at zero
+            interest rate:
           </p>
           <div class="formula-box">
             $$V_{\text{Put}} = 100 \cdot \Big(K \, N(-d_2) - S_t \, N(-d_1)\Big),
             \qquad d_{1,2} = \frac{\ln(S_t / K) \pm \tfrac{1}{2}\sigma_i^2
-            \tau}{\sigma_i \sqrt{\tau}}, \qquad \sigma_i = \sigma_{\text{day}}
-            \sqrt{252} \cdot \beta_i$$
+            \tau}{\sigma_i \sqrt{\tau}}, \qquad \tau = \frac{\text{days
+            left}}{252}, \qquad \sigma_i = \sigma_{\text{day}} \sqrt{252} \,
+            \beta_i$$
           </div>
           <ul class="var-list">
             <li>
-              <strong>Black-Scholes Pricing:</strong> Calls and puts are priced
-              with Black-Scholes (zero interest rate). Implied volatility
-              $\sigma_i$ follows the day's market volatility scaled by stock
-              beta: about 25% in calm early October and about 150% at index
-              level on Black Monday (the 1987 VXO closed at 150.19). Market
-              makers widen option quotes by up to ±10% in a panic, and the
-              <strong>CLOSE</strong> button sells at the bid (or exercises,
-              whichever pays more).
+              <strong>Implied Volatility:</strong> $\sigma_i$ is the same
+              volatility that drives the stock's diffusion (Model A),
+              annualized: about 25% in calm early October and about 150% at
+              index level on Black Monday (the 1987 VXO closed at 150.19). Like
+              real Black-Scholes, it does not price the Poisson jumps, which is
+              why crash protection bought before the panic pays off so well.
             </li>
             <li>
-              <strong>Payoff &amp; Time Decay ($\tau \in \{0,1,2,3\}$ days):</strong>
-              Each contract covers 100 shares at strike $K = S_0$ with a 3-day
-              expiration window. Put options generate exponential returns during
-              Black Monday crashes, while expiring worthless if a rally
-              persists.
+              <strong>Quotes &amp; Settlement:</strong> Market makers widen
+              option quotes by up to $\pm 10\%$ with panic. The
+              <strong>CLOSE</strong> button sells at the bid or exercises,
+              whichever pays more; at expiry, contracts settle at intrinsic
+              value.
             </li>
             <li>
               <strong>Oct 19 Opening Gap:</strong> Weekend sell orders hit the
-              open, so every stock starts Black Monday 6–10% (times beta) below
-              Friday's close. Cheap crash protection was only available on
-              Friday, October 16.
+              open, so every stock starts Black Monday $6$–$10\% \times
+              \beta_i$ below Friday's close. Cheap crash protection was only
+              available on Friday, October 16.
             </li>
             <li>
-              <strong>Order-Book Slippage ($\Delta S_{\text{impact}}$):</strong>
-              Large player block orders shift spot prices proportionally to
-              notional order size ($Q \cdot S_t$) and feed directly into Hawkes
-              cascade intensity.
+              <strong>Spread &amp; Market Impact:</strong> Stocks trade at a
+              bid-ask spread of $0.2\% + 1.8\% \times \text{Panic}$. A player
+              order of value $Q$ moves the price by $Q / 1{,}500{,}000$,
+              capped at $\pm 3.5\%$.
             </li>
             <li>
-              <strong>Specialist Trading Halts:</strong> When Hawkes intensity
-              $\lambda_t &gt; 0.95$ and single-tick volatility spikes past
-              $4.5\%$, NYSE specialists suspend trading on that ticker for 12
-              seconds (<em>TRADING HALTED</em>), freezing buy/sell execution.
+              <strong>Specialist Liquidity Freezes:</strong> Above 80% panic, a
+              sell order finds no bid 22% of the time and is half-filled 30% of
+              the time; above 82% panic, 25% of short sales are rejected.
+            </li>
+            <li>
+              <strong>Trading Halts (Live mode):</strong> When $\lambda_t &gt;
+              0.95$ and a stock moves more than $4.5\%$ in one tick, there is an
+              18% chance its specialist suspends trading for 12 seconds
+              (<em>TRADING HALTED</em>).
             </li>
           </ul>
         </article>
@@ -305,14 +348,15 @@
             <h3>WALL STREET RUMOR DESK</h3>
             <ul>
               <li>
-                <strong>Press Manipulation ($8,000):</strong> Players can plant
+                <strong>Press Manipulation (\$8,000):</strong> Players can plant
                 bullish buyout rumors or bearish accounting leaks on any of the
                 20 NYSE tickers.
               </li>
               <li>
-                <strong>Coupled Feedback:</strong> Planted stories inject
-                directional drift into the target stock's Merton jump term and
-                nudge Ising herd magnetization $M_t$, at the cost of
+                <strong>Coupled Feedback:</strong> A planted story moves the
+                target stock by $\pm 9\%$ per trading day for the rest of the
+                day and nudges Ising herd magnetization $M_t$ by $\pm 0.14$, at
+                the cost of
                 <strong>+22% SEC Heat</strong>.
               </li>
             </ul>
@@ -328,7 +372,7 @@
               <li>
                 <strong>Interactive Crisis Choices:</strong> When investigators
                 arrive, players must decide between hiring Wall Street defense
-                counsel (-$15,000), pleading the Fifth (50% disgorgement fine
+                counsel (-\$15,000), pleading the Fifth (50% disgorgement fine
                 risk), or shredding order tickets (high risk of federal
                 indictment).
               </li>
