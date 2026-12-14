@@ -8,6 +8,11 @@
     </title>
     <link rel="stylesheet" href="css/about.css" />
     <link rel="icon" type="image/png" href="public/images/favicon.png" />
+    <script
+      data-goatcounter="https://blackmonday.goatcounter.com/count"
+      async
+      src="//gc.zgo.at/count.js"
+    ></script>
     <!-- MathJax for crisp rendering of mathematical formulas -->
     <script>
       window.MathJax = {
@@ -106,11 +111,11 @@
           instruments as one coupled system: a jump-diffusion price process
           whose drift and jumps are driven by a mean-field Ising herd and a
           self-exciting Hawkes cascade. Every equation below is exactly what
-          <code>javascripts/engine.js</code> computes, stepped with
-          $\Delta t = 1$ trading day per turn (Classic mode) or
-          $\Delta t = 1/60$ per real-time second (Live mode). The daily trend
-          $d_t$ is calibrated so the simulated DJIA follows the real October
-          1987 closes (Black Monday: $-22.6\%$).
+          <code>javascripts/engine.js</code> computes, stepped with $\Delta t =
+          1$ trading day per turn (Classic mode) or $\Delta t = 1/60$ per
+          real-time second (Live mode). The daily trend $d_t$ is calibrated so
+          the simulated DJIA follows the real October 1987 closes (Black Monday:
+          $-22.6\%$).
         </p>
 
         <!-- Model 1 -->
@@ -122,10 +127,10 @@
             Poisson jumps:
           </p>
           <div class="formula-box">
-            $$\frac{\Delta S_i}{S_i} = \mu_i \, \Delta t + \sigma_i
-            \sqrt{\Delta t} \, Z_i + J_i, \qquad \mu_i = d_t \beta_i + 0.018 \,
-            M_t - 0.025 \, \lambda_t \beta_i, \qquad \sigma_i =
-            \sigma_{\text{day}} \, \beta_i$$
+            $$\frac{\Delta S_i}{S_i} = \mu_i \, \Delta t + \sigma_i \sqrt{\Delta
+            t} \, Z_i + J_i, \qquad \mu_i = d_t \beta_i + 0.018 \, M_t - 0.025
+            \, \lambda_t \beta_i, \qquad \sigma_i = \sigma_{\text{day}} \,
+            \beta_i$$
           </div>
           <ul class="var-list">
             <li>
@@ -137,16 +142,14 @@
             <li>
               <strong>$Z_i$ (Diffusion):</strong> A unit-variance Gaussian
               shock, 65% sector-driven and 35% stock-specific (Model D), so each
-              stock's daily volatility is exactly $\sigma_{\text{day}}
-              \beta_i$.
+              stock's daily volatility is exactly $\sigma_{\text{day}} \beta_i$.
             </li>
             <li>
-              <strong>$J_i$ (Poisson Jumps):</strong> Jumps arrive at rate
-              $0.04 + 0.15 \, \lambda_t$ per day with size $2$–$7\% \times
-              \beta_i$. Their direction follows the herd: down when $M_t &lt;
-              0$, up otherwise. Planted rumors ($\pm 9\%$ per day) and insider
-              tips add to the same term. A single step is capped at $-45\%$ /
-              $+35\%$.
+              <strong>$J_i$ (Poisson Jumps):</strong> Jumps arrive at rate $0.04
+              + 0.15 \, \lambda_t$ per day with size $2$–$7\% \times \beta_i$.
+              Their direction follows the herd: down when $M_t &lt; 0$, up
+              otherwise. Planted rumors ($\pm 9\%$ per day) and insider tips add
+              to the same term. A single step is capped at $-45\%$ / $+35\%$.
             </li>
             <li>
               <strong>DJIA:</strong> The equal-weighted average of the 20 stock
@@ -171,17 +174,17 @@
             mean-field equilibrium $M^{*}_t$:
           </p>
           <div class="formula-box">
-            $$M^{*}_t = \tanh\!\Big( J \, M_t + h_t - \gamma \, \lambda_t
-            \Big), \qquad M_{t+\Delta t} = M^{*}_t + \big(M_t -
-            M^{*}_t\big) \, e^{-k \Delta t}$$
+            $$M^{*}_t = \tanh\!\Big( J \, M_t + h_t - \gamma \, \lambda_t \Big),
+            \qquad M_{t+\Delta t} = M^{*}_t + \big(M_t - M^{*}_t\big) \, e^{-k
+            \Delta t}$$
           </div>
           <ul class="var-list">
             <li>
               <strong>$J = 1.35$ (Imitation Coupling):</strong> Above the
-              mean-field critical point $J = 1$, the crowd has two stable
-              states (optimism and panic). A strong enough negative field flips
-              it into collective selling ($M \to -1$), and it does not flip back
-              on its own: a phase transition with hysteresis.
+              mean-field critical point $J = 1$, the crowd has two stable states
+              (optimism and panic). A strong enough negative field flips it into
+              collective selling ($M \to -1$), and it does not flip back on its
+              own: a phase transition with hysteresis.
             </li>
             <li>
               <strong>$h_t = 8 \, d_t - f_t$ (Macro Field):</strong> Set by the
@@ -220,19 +223,19 @@
           <ul class="var-list">
             <li>
               <strong>Self-Excitation:</strong> $\lambda$ raises the rate of
-              price jumps (Model A), and every downward jump adds $\alpha =
-              0.3$ back into $\lambda$. Selling begets selling.
+              price jumps (Model A), and every downward jump adds $\alpha = 0.3$
+              back into $\lambda$. Selling begets selling.
             </li>
             <li>
               <strong>Branching Ratio:</strong> Each event triggers on average
-              $n = 20 \times 0.15 \times \alpha / \beta = 0.5$ further events
-              at most (when every jump is downward). Cascades cluster but stay
+              $n = 20 \times 0.15 \times \alpha / \beta = 0.5$ further events at
+              most (when every jump is downward). Cascades cluster but stay
               subcritical ($n &lt; 1$), so they burn out once the news flow
               eases.
             </li>
             <li>
-              <strong>External Excitation:</strong> Herd-panic bursts ($\alpha
-              = 0.28$ at rate $1.5$ per day while $M_t &lt; -0.55$) and large
+              <strong>External Excitation:</strong> Herd-panic bursts ($\alpha =
+              0.28$ at rate $1.5$ per day while $M_t &lt; -0.55$) and large
               player sell orders ($\alpha = \text{order value} / 400{,}000$).
             </li>
             <li>
@@ -258,8 +261,8 @@
           <div class="formula-box">
             $$\mathbf{z}_{\text{sector}} = \mathbf{L} \, \boldsymbol{\epsilon},
             \quad \mathbf{L}\mathbf{L}^{\top} = \mathbf{R}, \quad \epsilon_j
-            \sim \mathcal{N}(0, 1), \qquad Z_i = \sqrt{0.65} \, z_{\text{sector}(i)}
-            + \sqrt{0.35} \, \eta_i$$
+            \sim \mathcal{N}(0, 1), \qquad Z_i = \sqrt{0.65} \,
+            z_{\text{sector}(i)} + \sqrt{0.35} \, \eta_i$$
           </div>
           <ul class="var-list">
             <li>
@@ -271,10 +274,10 @@
               <strong>Safe-Haven Inverse Beta:</strong> <em>Comex Gold</em>,
               <em>30-Yr Treasury Bonds</em>, <em>Deutsche Mark</em> and
               <em>Japanese Yen</em> carry a negative crash beta $c_m$, so they
-              rise when the equity trend falls. On top, a flight-to-safety
-              drift $(-0.015 \, M_t + 0.02 \, \lambda_t) \, |c_m|$ lifts them
-              as the herd panics, with their own independent noise at 40% of
-              equity volatility.
+              rise when the equity trend falls. On top, a flight-to-safety drift
+              $(-0.015 \, M_t + 0.02 \, \lambda_t) \, |c_m|$ lifts them as the
+              herd panics, with their own independent noise at 40% of equity
+              volatility.
             </li>
           </ul>
         </article>
@@ -291,11 +294,11 @@
             interest rate:
           </p>
           <div class="formula-box">
-            $$V_{\text{Put}} = 100 \cdot \Big(K \, N(-d_2) - S_t \, N(-d_1)\Big),
-            \qquad d_{1,2} = \frac{\ln(S_t / K) \pm \tfrac{1}{2}\sigma_i^2
-            \tau}{\sigma_i \sqrt{\tau}}, \qquad \tau = \frac{\text{days
-            left}}{252}, \qquad \sigma_i = \sigma_{\text{day}} \sqrt{252} \,
-            \beta_i$$
+            $$V_{\text{Put}} = 100 \cdot \Big(K \, N(-d_2) - S_t \,
+            N(-d_1)\Big), \qquad d_{1,2} = \frac{\ln(S_t / K) \pm
+            \tfrac{1}{2}\sigma_i^2 \tau}{\sigma_i \sqrt{\tau}}, \qquad \tau =
+            \frac{\text{days left}}{252}, \qquad \sigma_i = \sigma_{\text{day}}
+            \sqrt{252} \, \beta_i$$
           </div>
           <ul class="var-list">
             <li>
@@ -315,15 +318,15 @@
             </li>
             <li>
               <strong>Oct 19 Opening Gap:</strong> Weekend sell orders hit the
-              open, so every stock starts Black Monday $6$–$10\% \times
-              \beta_i$ below Friday's close. Cheap crash protection was only
-              available on Friday, October 16.
+              open, so every stock starts Black Monday $6$–$10\% \times \beta_i$
+              below Friday's close. Cheap crash protection was only available on
+              Friday, October 16.
             </li>
             <li>
               <strong>Spread &amp; Market Impact:</strong> Stocks trade at a
               bid-ask spread of $0.2\% + 1.8\% \times \text{Panic}$. A player
-              order of value $Q$ moves the price by $Q / 1{,}500{,}000$,
-              capped at $\pm 3.5\%$.
+              order of value $Q$ moves the price by $Q / 1{,}500{,}000$, capped
+              at $\pm 3.5\%$.
             </li>
             <li>
               <strong>Specialist Liquidity Freezes:</strong> Above 80% panic, a
@@ -333,8 +336,9 @@
             <li>
               <strong>Trading Halts (Live mode):</strong> When $\lambda_t &gt;
               0.95$ and a stock moves more than $4.5\%$ in one tick, there is an
-              18% chance its specialist suspends trading for 12 seconds
-              (<em>TRADING HALTED</em>).
+              18% chance its specialist suspends trading for 12 seconds (<em
+                >TRADING HALTED</em
+              >).
             </li>
           </ul>
         </article>
@@ -356,8 +360,7 @@
                 <strong>Coupled Feedback:</strong> A planted story moves the
                 target stock by $\pm 9\%$ per trading day for the rest of the
                 day and nudges Ising herd magnetization $M_t$ by $\pm 0.14$, at
-                the cost of
-                <strong>+22% SEC Heat</strong>.
+                the cost of <strong>+22% SEC Heat</strong>.
               </li>
             </ul>
           </div>
