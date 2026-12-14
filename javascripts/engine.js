@@ -784,12 +784,16 @@ class MarketEngine {
         jump += this.plantedRumor.direction * (0.09 * dt);
       }
 
-      if (
-        recordHistory &&
-        this.pendingTipEffect &&
-        this.pendingTipEffect.sym === s.sym
-      ) {
-        jump += this.pendingTipEffect.direction * this.pendingTipEffect.impact;
+      const tip = this.pendingTipEffect;
+      if (tip && tip.sym === s.sym && tip.remaining > 0) {
+        // Turn mode applies the whole tip move in the single daily step.
+        // Live mode spreads it evenly over the seconds left when the tip was accepted.
+        const share =
+          this.mode === "LIVE"
+            ? Math.min(tip.remaining, tip.impact / tip.spreadSeconds)
+            : tip.remaining;
+        jump += tip.direction * share;
+        tip.remaining -= share;
       }
 
       const pctMove = Math.max(
@@ -1036,7 +1040,11 @@ class MarketEngine {
 
   acceptTip() {
     if (!this.activeTip) return;
-    this.pendingTipEffect = { ...this.activeTip };
+    this.pendingTipEffect = {
+      ...this.activeTip,
+      remaining: this.activeTip.impact,
+      spreadSeconds: Math.max(1, this.sessionSecondsLeft),
+    };
     this.activeTip = null;
   }
 
