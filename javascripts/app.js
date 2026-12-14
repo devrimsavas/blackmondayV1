@@ -573,6 +573,8 @@ function refreshAll() {
   renderWire();
   renderTicker();
   updateFloorBackground();
+  updateHistoricalDrawer();
+
   if (typeof engine.saveSessionState === "function") engine.saveSessionState();
 }
 
@@ -785,10 +787,59 @@ function showBroadsheetNewspaper({
 
   if (isEnd) {
     const c = document.getElementById("endgame-chart");
+    const hist = engine.netWorthHistory || [];
     drawSparkline(
       c,
-      engine.netWorthHistory.map((x) => x.val),
+      hist.map((x) => x.val),
     );
+
+    if (c && hist.length >= 2) {
+      const ctx = c.getContext("2d");
+      const w = c.width;
+      const h = c.height;
+      const markers = [
+        {
+          match: "OCT 19",
+          label: "OCT 19 CRASH",
+          color: "#ff4d4d",
+          alignTop: true,
+        },
+        {
+          match: "OCT 20",
+          label: "OCT 20 FED",
+          color: "#ffb703",
+          alignTop: false,
+        },
+      ];
+
+      ctx.save();
+      ctx.font = "bold 9px monospace";
+      markers.forEach((m) => {
+        const idx = hist.findIndex((pt) =>
+          String(pt.date || "")
+            .toUpperCase()
+            .includes(m.match),
+        );
+        if (idx === -1) return;
+
+        const x = (idx / (hist.length - 1)) * (w - 12) + 6;
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, 4);
+        ctx.lineTo(x, h - 4);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = m.color;
+        const textW = ctx.measureText(m.label).width;
+        const textX = Math.min(Math.max(4, x - textW / 2), w - textW - 4);
+        const textY = m.alignTop ? 12 : h - 6;
+        ctx.fillText(m.label, textX, textY);
+      });
+      ctx.restore();
+    }
   }
 
   let closed = false;
@@ -1474,3 +1525,129 @@ window.addEventListener("DOMContentLoaded", () => {
     .getElementById("btn-mode-live")
     .addEventListener("click", () => launch("LIVE"));
 });
+
+const ARCHIVE_1987_NOTES = {
+  "OCT 01": {
+    tag: "BULL MARKET PEAK RUN",
+    text: "DJIA trades near 2,639 after a 5-year bull run (+44% in 1987 alone). Institutional desks rely heavily on computerized Portfolio Insurance.",
+  },
+  "OCT 02": {
+    tag: "RATES & INFLATION JITTERS",
+    text: "30-year Treasury yields push toward 9.8% as bond desks warn equities are dangerously overvalued relative to fixed income.",
+  },
+  "OCT 05": {
+    tag: "DOLLAR VULNERABILITY",
+    text: "Louvre Accord currency stability strains as West Germany hints at tighter monetary policy, pressuring the U.S. dollar.",
+  },
+  "OCT 06": {
+    tag: "PROGRAM TRADING SURGE",
+    text: "Index arbitrage and dynamic hedging volumes hit record highs on the NYSE floor while valuation multiples stretch.",
+  },
+  "OCT 14": {
+    tag: "TRADE DEFICIT SHOCK",
+    text: "U.S. Commerce Dept reports a worse-than-expected $15.7B August trade deficit. The dollar slides, Treasury yields jump past 10%, and DJIA drops 95 points.",
+  },
+  "OCT 15": {
+    tag: "SELLING PRESSURE BUILDS",
+    text: "Follow-through institutional liquidation pushes the Dow down another 58 points as Portfolio Insurance models queue massive futures sell orders.",
+  },
+  "OCT 16": {
+    tag: "TRIPLE-WITCHING FRIDAY",
+    text: "Options expiration collides with panic hedging: DJIA plunges 108.35 points (-4.6%) on 338M shares, leaving massive unexecuted sell programs for Monday.",
+  },
+  "OCT 19": {
+    tag: "BLACK MONDAY (-22.61%)",
+    text: "Hong Kong and London crash overnight. At NYSE open, sell imbalances freeze blue-chip specialists; DJIA collapses 508.00 points to 1,738.74 on 604.3M shares.",
+  },
+  "OCT 20": {
+    tag: "TERRIBLE TUESDAY & FED RESCUE",
+    text: "Clearinghouses near gridlock before Fed Chairman Alan Greenspan pledges full liquidity before the bell—sparking a historic +102.27 point rebound.",
+  },
+  "OCT 21": {
+    tag: "VOLATILE AFTERSHOCKS",
+    text: "NYSE restricts automated program trading via DOT terminals as institutional desks reassess leverage, margin rules, and circuit breakers.",
+  },
+  "OCT 22": {
+    tag: "GLOBAL CONTAGION AUDIT",
+    text: "World markets tally over $1.7 trillion in lost equity value; Washington launches the Brady Commission task force to investigate the crash.",
+  },
+  "OCT 23": {
+    tag: "OCTOBER DUST SETTLES",
+    text: "Final session of the crisis week: survivors lock in ledger balances as Wall Street enters a new era of circuit breakers and risk controls.",
+  },
+};
+
+let archiveDrawerOpen = false;
+
+function updateHistoricalDrawer() {
+  const stage = document.getElementById("floor-stage");
+  if (!stage || !engine || !engine.currentDay) return;
+
+  if (getComputedStyle(stage).position === "static") {
+    stage.style.position = "relative";
+  }
+
+  let widget = document.getElementById("hist-archive-widget");
+  if (!widget) {
+    widget = document.createElement("div");
+    widget.id = "hist-archive-widget";
+    widget.style.cssText = `
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      z-index: 25;
+      max-width: 340px;
+      font-family: var(--font-mono);
+    `;
+    stage.appendChild(widget);
+  }
+
+  const rawDate = String(engine.currentDay.date || "OCT 01").toUpperCase();
+  const key =
+    Object.keys(ARCHIVE_1987_NOTES).find((k) => rawDate.includes(k)) ||
+    "OCT 01";
+  const entry = ARCHIVE_1987_NOTES[key];
+
+  widget.innerHTML = `
+    ${
+      archiveDrawerOpen
+        ? `<div style="
+            background: rgba(8, 13, 21, 0.94);
+            border: 1px solid #ffb703;
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.85);
+            padding: 9px 11px;
+            margin-bottom: 6px;
+            color: #d8ecee;
+            font-size: 0.76rem;
+            line-height: 1.42;
+          ">
+            <div style="display:flex; justify-content:space-between; color:#ffb703; font-weight:bold; margin-bottom:4px;">
+              <span>${key}, 1987 &bull; ${entry.tag}</span>
+              <span style="cursor:pointer; opacity:0.85;">[&#10005;]</span>
+            </div>
+            <div>${entry.text}</div>
+          </div>`
+        : ""
+    }
+    <button id="btn-toggle-archive" style="
+      background: rgba(8, 13, 21, 0.9);
+      border: 1px solid #ffb703;
+      color: #ffb703;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.75);
+    ">
+      &#128220; 1987 ARCHIVE (${key}): ${entry.tag} ${archiveDrawerOpen ? "&#9662;" : "&#9652;"}
+    </button>
+  `;
+
+  widget.onclick = () => {
+    SoundFX.click();
+    archiveDrawerOpen = !archiveDrawerOpen;
+    updateHistoricalDrawer();
+  };
+}

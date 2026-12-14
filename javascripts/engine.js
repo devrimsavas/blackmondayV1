@@ -1106,7 +1106,21 @@ class MarketEngine {
     );
     const nw = Math.round(stats.netWorth);
     const profit = nw - startEq;
-    const roiPct = startEq > 0 ? ((profit / startEq) * 100).toFixed(1) : "0.0";
+    const roiNum = startEq > 0 ? (profit / startEq) * 100 : 0;
+    const roiPct = roiNum.toFixed(1);
+
+    // 1987 Historical DJIA Benchmark Comparison (Oct 1: 2,639.20 -> Oct 19 Close: 1,738.74 = -34.1%)
+    const histOctDropPct = -34.1;
+    const simDjiaPct = (((this.djia - 2639.2) / 2639.2) * 100).toFixed(1);
+    const alphaVsHist = (roiNum - histOctDropPct).toFixed(1);
+    const beatMarket = Number(alphaVsHist) >= 0;
+
+    let benchmarkVerdict = "OUTPERFORMED THE 1987 CRASH";
+    if (Number(alphaVsHist) >= 80) {
+      benchmarkVerdict = "LEGENDARY CONTRARIAN — CRUSHED WALL STREET";
+    } else if (Number(alphaVsHist) < 0) {
+      benchmarkVerdict = "UNDERPERFORMED — WORSE THAN REAL 1987 CRASH";
+    }
 
     // Dynamic 1987 Wall Street Chronicle Headline
     let newspaperHeadline =
@@ -1244,6 +1258,21 @@ class MarketEngine {
               </div>
               ${hofRows || "<div>No records yet.</div>"}
             </div>
+          </div>
+        </div>
+
+        <div style="background:rgba(20,20,20,0.10); border:2px solid #141414; padding:8px 12px; margin-bottom:10px; font-family:var(--font-mono); font-size:0.8rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #141414; padding-bottom:4px; margin-bottom:5px;">
+            <strong>1987 HISTORICAL BENCHMARK AUDIT</strong>
+            <span style="background:#141414; color:${beatMarket ? "#ffb703" : "#ff6b6b"}; padding:1px 7px; font-weight:bold; font-size:0.74rem;">
+              ${benchmarkVerdict}
+            </span>
+          </div>
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span>Your Oct Return: <strong style="color:${roiNum >= 0 ? "#0b5d46" : "#8b0000"};">${roiNum >= 0 ? "+" : ""}${roiPct}%</strong></span>
+            <span>Real Oct 1987 DJIA: <strong style="color:#8b0000;">-34.1%</strong> (Black Mon: -22.6%)</span>
+            <span>Sim DJIA: <strong>${Number(simDjiaPct) >= 0 ? "+" : ""}${simDjiaPct}%</strong></span>
+            <span>Alpha vs. 1987: <strong style="color:${beatMarket ? "#0b5d46" : "#8b0000"};">${beatMarket ? "+" : ""}${alphaVsHist}%</strong></span>
           </div>
         </div>
 
