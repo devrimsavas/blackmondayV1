@@ -1411,6 +1411,10 @@ class MarketEngine {
         endReason: this.endReason,
         ownedLifestyle: this.ownedLifestyle,
         unlockedBadges: this.unlockedBadges,
+        maxShortProfit: this.maxShortProfit,
+        activeTip: this.activeTip,
+        pendingTipEffect: this.pendingTipEffect,
+        plantedRumor: this.plantedRumor,
         bestTrade: this.bestTrade,
         netWorthHistory: this.netWorthHistory,
         wire: this.wire,
@@ -1473,6 +1477,10 @@ class MarketEngine {
       this.wire = st.wire || [];
       this.options = st.options || [];
       this.autoOrders = st.autoOrders || [];
+      this.maxShortProfit = st.maxShortProfit || 0;
+      this.activeTip = st.activeTip || null;
+      this.pendingTipEffect = st.pendingTipEffect || null;
+      this.plantedRumor = st.plantedRumor || null;
       if (st.rivals) this.rivals = st.rivals;
 
       for (const savedS of st.stocks || []) {

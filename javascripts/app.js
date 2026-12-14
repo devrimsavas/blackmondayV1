@@ -1290,6 +1290,13 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Save the live intraday state (prices, clock) when leaving for another page.
+// Skipped on the title screen so an unstarted game is never restored.
+window.addEventListener("pagehide", () => {
+  if (document.getElementById("remake-title-screen")) return;
+  if (typeof engine.saveSessionState === "function") engine.saveSessionState();
+});
+
 // --- Boot & Animated Remake Title Screen with Enlarged Profile & Mode Selector ---
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -1298,6 +1305,8 @@ window.addEventListener("DOMContentLoaded", () => {
     engine.loadSessionState()
   ) {
     refreshAll();
+    // Restore an unanswered private-line call
+    if (engine.activeTip) elPhoneBtn.classList.remove("hidden");
     SoundFX.startAmbience();
     if (engine.mode === "LIVE") startLiveLoop();
     return;
