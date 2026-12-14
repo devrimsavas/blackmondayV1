@@ -669,16 +669,24 @@ class MarketEngine {
     }
   }
 
+  // Moves one stock by a factor outside the normal market step and keeps the
+  // DJIA (an equal-weighted average of stock moves) in line with it.
+  jumpStockPrice(stock, factor) {
+    stock.price = Number((stock.price * factor).toFixed(2));
+    this.djia = Number(
+      (this.djia * (1 + (factor - 1) / this.stocks.length)).toFixed(2),
+    );
+  }
+
   // --- Historical Fed Intervention & AI Rival Block Trades / Short Squeezes ---
   triggerHistoricalAndRivalMoves(day) {
     if (day.date.startsWith("OCT 20")) {
       this.isingMagnetization = Math.min(0.45, this.isingMagnetization + 0.55);
       this.hawkesIntensity = Math.max(0.18, this.hawkesIntensity * 0.45);
+      // Buybacks lift tech names and defensive blue chips (beta below 1.0) at the open.
       for (const s of this.stocks) {
-        if (s.sector === "Blue Chip" || s.sector === "Tech") {
-          s.price = Number(
-            (s.price * (1.06 + Math.random() * 0.05)).toFixed(2),
-          );
+        if (s.sector === "TECH" || s.beta < 1.0) {
+          this.jumpStockPrice(s, 1.06 + Math.random() * 0.05);
         }
       }
       this.pushHeadline(
@@ -697,7 +705,7 @@ class MarketEngine {
       if (shortedStocks.length > 0 && Math.random() < 0.55) {
         const target =
           shortedStocks[Math.floor(Math.random() * shortedStocks.length)];
-        target.price = Number((target.price * 1.11).toFixed(2));
+        this.jumpStockPrice(target, 1.11);
         this.addStress(9);
         this.pushHeadline(
           day.date,
@@ -709,9 +717,7 @@ class MarketEngine {
         const target =
           this.stocks[Math.floor(Math.random() * this.stocks.length)];
         const isBuy = Math.random() < 0.5;
-        target.price = Number(
-          (target.price * (isBuy ? 1.075 : 0.925)).toFixed(2),
-        );
+        this.jumpStockPrice(target, isBuy ? 1.075 : 0.925);
         this.pushHeadline(
           day.date,
           `RIVAL BLOCK ORDER: ${rival.name.toUpperCase()} MOVES ${target.sym}`,
@@ -1130,8 +1136,9 @@ class MarketEngine {
     const roiNum = startEq > 0 ? (profit / startEq) * 100 : 0;
     const roiPct = roiNum.toFixed(1);
 
-    // 1987 Historical DJIA Benchmark Comparison (Oct 1: 2,639.20 -> Oct 19 Close: 1,738.74 = -34.1%)
-    const histOctDropPct = -34.1;
+    // 1987 Historical DJIA Benchmark Comparison over the game's window
+    // (Oct 1 close: 2,639.20 -> Oct 22 close: 1,950.43 = -26.1%)
+    const histOctDropPct = -26.1;
     const simDjiaPct = (((this.djia - 2639.2) / 2639.2) * 100).toFixed(1);
     const alphaVsHist = (roiNum - histOctDropPct).toFixed(1);
     const beatMarket = Number(alphaVsHist) >= 0;
@@ -1291,7 +1298,7 @@ class MarketEngine {
           </div>
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <span>Your Oct Return: <strong style="color:${roiNum >= 0 ? "#0b5d46" : "#8b0000"};">${roiNum >= 0 ? "+" : ""}${roiPct}%</strong></span>
-            <span>Real Oct 1987 DJIA: <strong style="color:#8b0000;">-34.1%</strong> (Black Mon: -22.6%)</span>
+            <span>Real DJIA Oct 1–22, 1987: <strong style="color:#8b0000;">-26.1%</strong> (Black Mon: -22.6%)</span>
             <span>Sim DJIA: <strong>${Number(simDjiaPct) >= 0 ? "+" : ""}${simDjiaPct}%</strong></span>
             <span>Alpha vs. 1987: <strong style="color:${beatMarket ? "#0b5d46" : "#8b0000"};">${beatMarket ? "+" : ""}${alphaVsHist}%</strong></span>
           </div>
