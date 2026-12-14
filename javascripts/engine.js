@@ -86,6 +86,25 @@ class MarketEngine {
     return GAME_DATA.tradingDays[this.dayIndex];
   }
 
+  // Cholesky factor of the sector correlation matrix (computed once).
+  getSectorCholesky() {
+    if (!this._sectorChol) {
+      const R = GAME_DATA.sectorCorrelations;
+      const sectors = Object.keys(R);
+      const n = sectors.length;
+      const L = sectors.map(() => new Array(n).fill(0));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j <= i; j++) {
+          let sum = R[sectors[i]][sectors[j]];
+          for (let k = 0; k < j; k++) sum -= L[i][k] * L[j][k];
+          L[i][j] = i === j ? Math.sqrt(Math.max(sum, 1e-12)) : sum / L[j][j];
+        }
+      }
+      this._sectorChol = { sectors, chol: L };
+    }
+    return this._sectorChol;
+  }
+
   // --- Econophysics Telemetry (Ising Herd Alignment & Hawkes Intensity) ---
   getEconophysicsMetrics() {
     const isingPct = Math.max(
@@ -822,30 +841,36 @@ class MarketEngine {
     const targetM = Math.tanh(
       couplingJ * this.isingMagnetization + externalField,
     );
+    // Exact exponential relaxation: the same decay per trading day whether the
+    // day is one Turn-mode step (dt = 1) or 60 Live-mode steps (dt = 1/60).
     this.isingMagnetization +=
-      (targetM - this.isingMagnetization) * Math.min(1, dt * 3.5);
+      (targetM - this.isingMagnetization) * (1 - Math.exp(-3.5 * dt));
 
-    // Discrete Hawkes intensity with an exponential kernel: lambda decays toward
-    // the daily baseline at about 1.8 per trading day and jumps on sell events
-    // (herd-panic bursts below, large sell orders in applyMarketImpact).
+    // Hawkes intensity with an exponential kernel: lambda decays toward the daily
+    // baseline at beta = 1.8 per trading day and jumps by alpha at sell events:
+    // herd-panic bursts (below), large sell orders (applyMarketImpact) and the
+    // downward price jumps that lambda itself triggers (self-excitation, below).
     const baselineLambda = Math.max(0.02, day.fearBias * 0.35);
     this.hawkesIntensity +=
-      (baselineLambda - this.hawkesIntensity) * Math.min(1, dt * 1.8);
-    if (this.isingMagnetization < -0.55 && Math.random() < dt * 1.5) {
+      (baselineLambda - this.hawkesIntensity) * (1 - Math.exp(-1.8 * dt));
+    if (
+      this.isingMagnetization < -0.55 &&
+      Math.random() < 1 - Math.exp(-1.5 * dt)
+    ) {
       this.hawkesIntensity = Math.min(1.6, this.hawkesIntensity + 0.28);
     }
 
-    const sectors = Object.keys(GAME_DATA.sectorCorrelations);
-    const rawSectorNoise = {};
-    for (const sec of sectors) rawSectorNoise[sec] = this.gaussianRandom();
-
+    // Correlated sector shocks: z = L * eps, where L is the Cholesky factor of
+    // the sector correlation matrix R, so Corr(z) = R and each z has unit variance.
+    const { sectors, chol } = this.getSectorCholesky();
+    const eps = sectors.map(() => this.gaussianRandom());
     const correlatedSectorShock = {};
-    for (const s1 of sectors) {
+    sectors.forEach((sec, i) => {
       let sum = 0;
-      for (const s2 of sectors)
-        sum += GAME_DATA.sectorCorrelations[s1][s2] * rawSectorNoise[s2];
-      correlatedSectorShock[s1] = sum / Math.sqrt(sectors.length);
-    }
+      for (let k = 0; k <= i; k++) sum += chol[i][k] * eps[k];
+      correlatedSectorShock[sec] = sum;
+    });
+    let downJumps = 0;
 
     let avgStockMove = 0;
     for (const s of this.stocks) {
@@ -862,16 +887,20 @@ class MarketEngine {
 
       const sectorZ = correlatedSectorShock[s.sector] || 0;
       const idioZ = this.gaussianRandom();
-      const combinedZ = 0.65 * sectorZ + 0.35 * idioZ;
+      // 65% of each stock's variance is sector-driven, 35% idiosyncratic;
+      // the mix keeps unit variance so the stock's volatility is exactly vol * beta.
+      const combinedZ =
+        Math.sqrt(0.65) * sectorZ + Math.sqrt(0.35) * idioZ;
       const diffusion = day.vol * s.beta * Math.sqrt(dt) * combinedZ;
 
       let jump = 0;
-      const jumpProb = (0.04 + this.hawkesIntensity * 0.15) * dt;
-      if (Math.random() < jumpProb) {
-        jump =
-          (this.isingMagnetization < 0 ? -1 : 1) *
-          (0.02 + Math.random() * 0.05) *
-          s.beta;
+      // Poisson jumps at rate (0.04 + 0.15 * lambda) per day; the herd's sign
+      // sets the direction.
+      const jumpRate = 0.04 + this.hawkesIntensity * 0.15;
+      if (Math.random() < 1 - Math.exp(-jumpRate * dt)) {
+        const dir = this.isingMagnetization < 0 ? -1 : 1;
+        jump = dir * (0.02 + Math.random() * 0.05) * s.beta;
+        if (dir < 0) downJumps++;
       }
 
       if (this.plantedRumor && this.plantedRumor.sym === s.sym) {
@@ -914,6 +943,14 @@ class MarketEngine {
       if (recordHistory) s.history.push(s.price);
       avgStockMove += pctMove;
     }
+
+    // Self-excitation: each downward jump raises lambda by alpha = 0.3.
+    // Branching ratio = stocks * 0.15 * alpha / beta = 20 * 0.15 * 0.3 / 1.8 = 0.5
+    // at most (all jumps downward), so cascades cluster but stay subcritical.
+    this.hawkesIntensity = Math.min(
+      1.6,
+      this.hawkesIntensity + 0.3 * downJumps,
+    );
 
     avgStockMove /= this.stocks.length;
     this.djia = Number((this.djia * (1 + avgStockMove)).toFixed(2));
